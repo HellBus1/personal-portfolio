@@ -223,4 +223,75 @@ describe('Build-output SSG seam (dist/)', () => {
       }
     }
   })
+
+  it('does not leak package.json devDependencies into built client JS bundles', () => {
+    const assetsDir = path.join(distDir, 'assets')
+    const jsFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.js'))
+    assert.ok(jsFiles.length > 0, 'Expected at least one built JS bundle')
+
+    for (const file of jsFiles) {
+      const content = fs.readFileSync(path.join(assetsDir, file), 'utf-8')
+      assert.ok(
+        !content.includes('devDependencies'),
+        `Built JS bundle ${file} leaked package.json devDependencies`
+      )
+      assert.ok(
+        !content.includes('lint-staged'),
+        `Built JS bundle ${file} leaked package.json lint-staged config`
+      )
+    }
+  })
+
+  it('includes blocking FOUC-free theme script, preloaded Inter font, non-blocking display font, and WCAG AA tokens without DaisyUI', () => {
+    const html = readRouteHtml('/')
+    assert.match(html, /<meta[^>]*name=["']color-scheme["'][^>]*>/i)
+    assert.match(html, /data-theme/)
+    assert.match(html, /theme-color/)
+    assert.match(
+      html,
+      /<link[^>]*rel=["']preload["'][^>]*href=["']\/fonts\/inter-var-latin\.woff2["']/i
+    )
+    const htmlWithoutNoscript = html.replace(/<noscript>[\s\S]*?<\/noscript>/gi, '')
+    assert.match(
+      htmlWithoutNoscript,
+      /<link[^>]*rel=["']preload["'][^>]*as=["']style["'][^>]*fonts\.googleapis\.com/i
+    )
+    assert.doesNotMatch(
+      htmlWithoutNoscript,
+      /<link[^>]*href=["']https:\/\/fonts\.googleapis\.com[^"']*["'][^>]*\srel=["']stylesheet["'][^>]*>/i
+    )
+
+    const assetsDir = path.join(distDir, 'assets')
+    const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'))
+    assert.ok(cssFiles.length > 0, 'Expected at least one built CSS bundle')
+    const combinedCss = cssFiles
+      .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
+      .join('\n')
+    assert.ok(!combinedCss.includes('--fallback-b1'), 'DaisyUI CSS tokens should be removed')
+    assert.ok(combinedCss.includes('15 118 110'), 'Light primary WCAG AA token (#0f766e) missing')
+  })
+
+  it('renders Legal Pages with accessible HTML, mosmatter1@gmail.com intact, and no legacy DaisyUI styles', () => {
+    for (const route of LEGAL_ROUTES) {
+      const html = readRouteHtml(route)
+      assert.ok(html.includes('mailto:mosmatter1@gmail.com'), `Missing contact mailto on ${route}`)
+      assert.ok(
+        html.includes('aria-label="Breadcrumb"'),
+        `Missing accessible breadcrumb nav on ${route}`
+      )
+      assert.ok(
+        html.includes('aria-labelledby="legal-contact-heading"'),
+        `Missing accessible contact landmark on ${route}`
+      )
+      assert.ok(
+        !html.includes('class="breadcrumbs"'),
+        `Legacy DaisyUI breadcrumbs left on ${route}`
+      )
+      assert.ok(!html.includes('bg-pink-100'), `Legacy bg-pink-100 left on ${route}`)
+      assert.ok(
+        !html.includes('from-primary to-secondary'),
+        `Low-contrast gradient CTA left on ${route}`
+      )
+    }
+  })
 })

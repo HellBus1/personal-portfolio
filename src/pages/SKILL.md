@@ -28,12 +28,12 @@ const MyPage = () => {
 - **Gap between elements**: Use `gap-4` to `gap-6` for grids and `space-y-3.5` for form controls.
 
 ## 3. Breadcrumb Pattern
-Pages other than `/` must display a clean, muted breadcrumb navigation below the top padding:
+Pages other than `/` must display an accessible, high-contrast breadcrumb navigation (`>= 4.5:1` in both themes) below the top padding:
 ```tsx
-<nav className='flex items-center gap-2 text-xs text-base-content/60 mb-8'>
+<nav aria-label='Breadcrumb' className='flex items-center gap-2 text-xs text-base-content/85 mb-8'>
   <Link to='/' className='hover:text-primary transition-colors'>Home</Link>
-  <span>/</span>
-  <span className='text-neutral-content font-semibold'>Current Page</span>
+  <span aria-hidden='true'>/</span>
+  <span aria-current='page' className='text-neutral-content font-semibold'>Current Page</span>
 </nav>
 ```
 
