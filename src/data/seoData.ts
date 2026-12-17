@@ -8,9 +8,14 @@ export interface RouteSEO {
   keywords?: string[]
   schema?: Record<string, unknown>[]
   noindex?: boolean
+  sitemap?: {
+    priority: string
+    changefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
+  }
 }
 
 export const SITE_URL = 'https://mattrmost.com'
+export const PERSON_ID = `${SITE_URL}/#person`
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/avatar.jpg`
 export const SITE_AUTHOR = 'Syubban Fakhriya'
 
@@ -74,6 +79,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'website',
+    sitemap: { priority: '1.0', changefreq: 'weekly' },
     keywords: [
       'Syubban Fakhriya',
       'Full-Stack Developer',
@@ -97,6 +103,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/projects`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'website',
+    sitemap: { priority: '0.9', changefreq: 'weekly' },
     keywords: [
       'Software Projects',
       'Engineering Archive',
@@ -132,6 +139,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/projects/ventnote`,
     ogImage: `${SITE_URL}/data/assets/projects/ventnote_banner.jpg`,
     ogType: 'article',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
       'VentNote',
       'Android App',
@@ -185,6 +193,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/projects/ventfit`,
     ogImage: `${SITE_URL}/data/assets/projects/ventfit_banner.jpg`,
     ogType: 'article',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: ['VentFit', 'Flutter', 'Dart', 'BMI Calculator', 'Health App', 'Mobile Development'],
     schema: [
       {
@@ -221,6 +230,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/projects/investcount`,
     ogImage: `${SITE_URL}/data/assets/projects/investcount_banner.png`,
     ogType: 'article',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
       'InvestCount',
       'Investment Calculator',
@@ -263,6 +273,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/projects/spring-boot-exploration`,
     ogImage: `${SITE_URL}/data/assets/projects/springboot_exploration.jpg`,
     ogType: 'article',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
       'Spring Boot',
       'Java',
@@ -304,6 +315,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/projects/react-tailwind-starter`,
     ogImage: `${SITE_URL}/data/assets/projects/react_template_banner.png`,
     ogType: 'article',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: ['React Template', 'Vite Boilerplate', 'Tailwind CSS', 'TypeScript', 'DaisyUI'],
     schema: [
       {
@@ -338,6 +350,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/articles`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'website',
+    sitemap: { priority: '0.9', changefreq: 'weekly' },
     keywords: [
       'Technical Articles',
       'Spring Boot Tutorials',
@@ -372,6 +385,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     canonical: `${SITE_URL}/about`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'profile',
+    sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
       'About Syubban Fakhriya',
       'Software Engineer Resume',
@@ -400,7 +414,9 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     title: 'VentNote Privacy Policy — Syubban Fakhriya',
     description: 'Privacy Policy for the VentNote Android application.',
     canonical: `${SITE_URL}/ventnote-privacy-policy`,
-    ogType: 'website'
+    ogImage: DEFAULT_OG_IMAGE,
+    ogType: 'website',
+    noindex: true
   },
   '/ventnote-oauth-privacy-policy': {
     path: '/ventnote-oauth-privacy-policy',
@@ -408,15 +424,61 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     description:
       'Privacy policy and disclosure regarding Google Drive OAuth integration for VentNote backup synchronization.',
     canonical: `${SITE_URL}/ventnote-oauth-privacy-policy`,
-    ogType: 'website'
+    ogImage: DEFAULT_OG_IMAGE,
+    ogType: 'website',
+    noindex: true
   },
   '/ventfit-privacy-policy': {
     path: '/ventfit-privacy-policy',
     title: 'VentFit Privacy Policy — Syubban Fakhriya',
     description: 'Privacy Policy for the VentFit Flutter application.',
     canonical: `${SITE_URL}/ventfit-privacy-policy`,
-    ogType: 'website'
+    ogImage: DEFAULT_OG_IMAGE,
+    ogType: 'website',
+    noindex: true
   }
+}
+
+function stripContext(node: Record<string, unknown>): Record<string, unknown> {
+  const rest = { ...node }
+  delete rest['@context']
+  return rest
+}
+
+function referencesPersonId(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false
+  if (Array.isArray(value)) return value.some(referencesPersonId)
+  const record = value as Record<string, unknown>
+  if (record['@id'] === PERSON_ID && Object.keys(record).length === 1) {
+    return true
+  }
+  return Object.values(record).some(referencesPersonId)
+}
+
+export function buildJsonLdGraph(
+  schemas: Record<string, unknown>[] | undefined
+): Record<string, unknown> | null {
+  if (!schemas || schemas.length === 0) return null
+
+  const nodes = schemas.map(stripContext)
+  const hasPersonNode = nodes.some(
+    (node) => node['@id'] === PERSON_ID && node['@type'] === 'Person'
+  )
+  const needsPersonNode = !hasPersonNode && nodes.some(referencesPersonId)
+  const graph = needsPersonNode ? [stripContext(personSchema), ...nodes] : nodes
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph
+  }
+}
+
+export function getPrerenderRoutes(): RouteSEO[] {
+  return Object.values(routeSeoRegistry)
+}
+
+export function getSitemapRoutes(): RouteSEO[] {
+  return Object.values(routeSeoRegistry).filter((route) => !route.noindex && Boolean(route.sitemap))
 }
 
 export function getRouteSEO(path: string): RouteSEO {
@@ -431,15 +493,14 @@ export function getRouteSEO(path: string): RouteSEO {
     return routeSeoRegistry[normalizedPath]
   }
 
-  // Fallback default
+  // Unknown routes (404): never index as duplicate homepage
   return {
-    path,
-    title: 'Syubban Fakhriya — Full-Stack Developer & Content Writer',
-    description:
-      'Personal portfolio and engineering showcase of Syubban Fakhriya. Specialized in Java, Spring Boot, React, TypeScript, Kotlin, and scalable software architecture.',
-    canonical: `${SITE_URL}${path}`,
+    path: normalizedPath,
+    title: 'Page Not Found — Syubban Fakhriya',
+    description: 'The requested page could not be found on mattrmost.com.',
+    canonical: `${SITE_URL}${normalizedPath}`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'website',
-    schema: [personSchema, websiteSchema]
+    noindex: true
   }
 }
