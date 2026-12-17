@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { hydrateRoot } from 'react-dom/client'
 import ReactDOMServer from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '@/routes'
 
 function renderAtRoute(initialEntries: string[]) {
@@ -19,42 +20,66 @@ describe('App-Router shell, theme, and Legal Pages seam', () => {
       '<meta name="theme-color" content="#0a0d14" /><meta name="color-scheme" content="dark light" />'
   })
 
-  it('maintains SSR/client hydration parity on ThemeSwitcher and syncs data-theme, color-scheme, and theme-color on toggle', async () => {
+  it('hydrates SSR HTML with zero hydration mismatch even when myLight is persisted, and syncs data-theme, color-scheme, and theme-color on toggle', async () => {
     const user = userEvent.setup()
 
-    // Even when a returning visitor has myLight persisted, SSR renders dark default cleanly
+    // Returning light-mode visitor: SSR renders dark default while localStorage has myLight
     localStorage.setItem('theme', 'myLight')
     const ssrRouter = createMemoryRouter(routes, { initialEntries: ['/'] })
     const ssrHtml = ReactDOMServer.renderToString(<RouterProvider router={ssrRouter} />)
     expect(ssrHtml).toContain('Switch to light theme')
 
-    // Client mount syncs to persisted light theme without clobbering localStorage
-    renderAtRoute(['/'])
+    // Hydrate into a container seeded with the exact SSR HTML and assert zero hydration errors
+    const container = document.createElement('div')
+    container.innerHTML = ssrHtml
+    document.body.appendChild(container)
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-    await waitFor(() => {
-      expect(document.documentElement.getAttribute('data-theme')).toBe('myLight')
-      expect(document.head.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
-        '#fafaf9'
+    const clientRouter = createMemoryRouter(routes, { initialEntries: ['/'] })
+    let root: ReturnType<typeof hydrateRoot> | null = null
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <RouterProvider router={clientRouter} />)
+      })
+
+      const hydrationErrors = errorSpy.mock.calls.filter((args) =>
+        args.some((arg) => typeof arg === 'string' && /hydrat|did not match/i.test(arg))
       )
-      expect(
-        document.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content')
-      ).toBe('light')
-      expect(screen.getByRole('button', { name: /switch to dark theme/i })).toBeInTheDocument()
-    })
+      expect(hydrationErrors).toHaveLength(0)
 
-    // Toggling switches cleanly back to dark and persists
-    await user.click(screen.getByRole('button', { name: /switch to dark theme/i }))
+      await waitFor(() => {
+        expect(document.documentElement.getAttribute('data-theme')).toBe('myLight')
+        expect(
+          document.head.querySelector('meta[name="theme-color"]')?.getAttribute('content')
+        ).toBe('#fafaf9')
+        expect(
+          document.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content')
+        ).toBe('light')
+        expect(screen.getByRole('button', { name: /switch to dark theme/i })).toBeInTheDocument()
+      })
 
-    await waitFor(() => {
-      expect(localStorage.getItem('theme')).toBe('myDark')
-      expect(document.documentElement.getAttribute('data-theme')).toBe('myDark')
-      expect(document.head.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
-        '#0a0d14'
-      )
-      expect(
-        document.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content')
-      ).toBe('dark')
-    })
+      // Toggling switches cleanly back to dark and persists
+      await user.click(screen.getByRole('button', { name: /switch to dark theme/i }))
+
+      await waitFor(() => {
+        expect(localStorage.getItem('theme')).toBe('myDark')
+        expect(document.documentElement.getAttribute('data-theme')).toBe('myDark')
+        expect(
+          document.head.querySelector('meta[name="theme-color"]')?.getAttribute('content')
+        ).toBe('#0a0d14')
+        expect(
+          document.head.querySelector('meta[name="color-scheme"]')?.getAttribute('content')
+        ).toBe('dark')
+      })
+    } finally {
+      errorSpy.mockRestore()
+      if (root) {
+        await act(async () => {
+          root?.unmount()
+        })
+      }
+      container.remove()
+    }
   })
 
   it('highlights Projects in Navbar while viewing a Case Study and uses canonical LinkedIn in Footer', async () => {

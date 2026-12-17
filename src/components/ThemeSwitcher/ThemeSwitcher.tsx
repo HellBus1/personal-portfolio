@@ -4,29 +4,11 @@ import {
   applyThemeToDocument,
   DEFAULT_THEME,
   isThemeName,
+  persistTheme,
+  resolveClientTheme,
   THEME_STORAGE_KEY,
   ThemeName
 } from '@/theme/tokens'
-
-function resolveClientTheme(): ThemeName {
-  if (typeof window === 'undefined') return DEFAULT_THEME
-
-  const applied = document.documentElement.getAttribute('data-theme')
-  if (isThemeName(applied)) return applied
-
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY)
-    if (isThemeName(stored)) return stored
-  } catch {
-    // Storage access may be blocked in restricted browsing modes
-  }
-
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    return 'myLight'
-  }
-
-  return DEFAULT_THEME
-}
 
 const ThemeSwitcher = () => {
   // Always initialize identically to SSR so React hydration never mismatches
@@ -53,11 +35,7 @@ const ThemeSwitcher = () => {
     const next: ThemeName = theme === 'myDark' ? 'myLight' : 'myDark'
     setTheme(next)
     applyThemeToDocument(next)
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next)
-    } catch {
-      // Theme is already applied to DOM even when storage is unavailable
-    }
+    persistTheme(next)
   }
 
   const isDark = theme === 'myDark'

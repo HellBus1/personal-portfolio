@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="myDark">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -13,16 +13,25 @@
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#0a0d14" />
   <script>
-    try {
-      var stored = localStorage.getItem('theme');
-      var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-      var theme = stored === 'myLight' || stored === 'myDark' ? stored : prefersLight ? 'myLight' : 'myDark';
+    (function () {
+      var stored = null;
+      try {
+        stored = localStorage.getItem('theme');
+      } catch (e) {}
+      var prefersLight =
+        window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      var theme =
+        stored === 'myLight' || stored === 'myDark'
+          ? stored
+          : prefersLight
+            ? 'myLight'
+            : 'myDark';
       document.documentElement.setAttribute('data-theme', theme);
       var tc = document.querySelector('meta[name="theme-color"]');
       if (tc) tc.setAttribute('content', theme === 'myLight' ? '#fafaf9' : '#0a0d14');
       var cs = document.querySelector('meta[name="color-scheme"]');
       if (cs) cs.setAttribute('content', theme === 'myLight' ? 'light' : 'dark');
-    } catch (e) {}
+    })();
   </script>
 
   <!-- Fonts: Preloaded self-hosted Inter + non-blocking Plus Jakarta Sans display -->

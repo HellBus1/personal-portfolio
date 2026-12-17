@@ -35,7 +35,7 @@ const LegalPageLayout = ({
               <IoArrowBackOutline size={14} aria-hidden='true' />
               <span>Home</span>
             </Link>
-            <span aria-hidden='true' className='text-base-content/60'>
+            <span aria-hidden='true' className='text-base-content/70'>
               /
             </span>
             <span aria-current='page' className='text-neutral-content font-semibold'>
@@ -90,7 +90,7 @@ const LegalPageLayout = ({
               href='https://privacypolicytemplate.net/'
               target='_blank'
               rel='noopener noreferrer'
-              className='text-primary underline underline-offset-4 hover:opacity-80'
+              className='text-primary underline underline-offset-4 hover:text-primary-focus transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded'
             >
               privacypolicytemplate.net
             </a>{' '}
@@ -99,7 +99,7 @@ const LegalPageLayout = ({
               href='https://app-privacy-policy-generator.nisrulz.com/'
               target='_blank'
               rel='noopener noreferrer'
-              className='text-primary underline underline-offset-4 hover:opacity-80'
+              className='text-primary underline underline-offset-4 hover:text-primary-focus transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded'
             >
               App Privacy Policy Generator
             </a>

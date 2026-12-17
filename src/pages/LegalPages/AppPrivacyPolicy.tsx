@@ -1,4 +1,4 @@
-import LegalPageLayout from '@/pages/PlayStorePage/LegalPageLayout'
+import LegalPageLayout from '@/pages/LegalPages/LegalPageLayout'
 
 const THIRD_PARTY_LINKS = [
   { name: 'Google Play Services', href: 'https://www.google.com/policies/privacy/' },
@@ -7,18 +7,32 @@ const THIRD_PARTY_LINKS = [
   { name: 'Firebase Crashlytics', href: 'https://firebase.google.com/support/privacy/' }
 ]
 
-const VentFitPage = () => {
+interface AppPrivacyPolicyProps {
+  appName: string
+  appModelDescription: string
+  effectiveDateDisplay: string
+  effectiveDateIso: string
+  ipQuote?: string
+}
+
+const AppPrivacyPolicy = ({
+  appName,
+  appModelDescription,
+  effectiveDateDisplay,
+  effectiveDateIso,
+  ipQuote = '"IP"'
+}: AppPrivacyPolicyProps) => {
   return (
     <LegalPageLayout
       title='Privacy Policy'
-      subtitle='VentFit App • Effective June 04, 2023'
-      breadcrumbLabel='VentFit Privacy Policy'
+      subtitle={`${appName} App • Effective ${effectiveDateDisplay}`}
+      breadcrumbLabel={`${appName} Privacy Policy`}
       contactBody='If you have any questions or suggestions about my Privacy Policy, do not hesitate to contact me at mosmatter1@gmail.com.'
     >
       <section>
         <p>
-          DigiVenture built the VentFit app as a Free app. This SERVICE is provided by DigiVenture
-          at no cost and is intended for use as is.
+          DigiVenture built the {appName} app as {appModelDescription}. This SERVICE is provided by
+          DigiVenture at no cost and is intended for use as is.
         </p>
         <p>
           This page is used to inform visitors regarding my policies with the collection, use, and
@@ -32,7 +46,7 @@ const VentFitPage = () => {
         </p>
         <p>
           The terms used in this Privacy Policy have the same meanings as in our Terms and
-          Conditions, which are accessible at VentFit unless otherwise defined in this Privacy
+          Conditions, which are accessible at {appName} unless otherwise defined in this Privacy
           Policy.
         </p>
       </section>
@@ -64,7 +78,7 @@ const VentFitPage = () => {
         <p>
           I want to inform you that whenever you use my Service, in a case of an error in the app I
           collect data and information (through third-party products) on your phone called Log Data.
-          This Log Data may include information such as your device Internet Protocol (“IP”)
+          This Log Data may include information such as your device Internet Protocol ({ipQuote})
           address, device name, operating system version, the configuration of the app when
           utilizing my Service, the time and date of your use of the Service, and other statistics.
         </p>
@@ -142,10 +156,10 @@ const VentFitPage = () => {
           page periodically for any changes. I will notify you of any changes by posting the new
           Privacy Policy on this page.
         </p>
-        <p>This policy is effective as of 2023-06-04</p>
+        <p>This policy is effective as of {effectiveDateIso}</p>
       </section>
     </LegalPageLayout>
   )
 }
 
-export default VentFitPage
+export default AppPrivacyPolicy

@@ -1,4 +1,4 @@
-import LegalPageLayout from '@/pages/PlayStorePage/LegalPageLayout'
+import LegalPageLayout from '@/pages/LegalPages/LegalPageLayout'
 
 const OauthPage = () => {
   return (

@@ -7,9 +7,9 @@ import ProjectsPage from './pages/ProjectsPage/ProjectsPage'
 import ProjectDetailPage from './pages/ProjectDetailPage/ProjectDetailPage'
 import NotFoundPage from './pages/NotFoundPage/NotFoundPage'
 import ArticlesPage from './pages/ArticlesPage/ArticlesPage'
-import VentNotePage from './pages/PlayStorePage/VentNote/VentNotePage'
-import OauthPage from './pages/PlayStorePage/VentNote/OauthPage'
-import VentFitPage from './pages/PlayStorePage/VentFit/VentFitPage'
+import VentNotePage from '@/pages/LegalPages/VentNote/VentNotePage'
+import OauthPage from '@/pages/LegalPages/VentNote/OauthPage'
+import VentFitPage from '@/pages/LegalPages/VentFit/VentFitPage'
 
 export const routes: RouteObject[] = [
   {

@@ -232,8 +232,12 @@ describe('Build-output SSG seam (dist/)', () => {
     for (const file of jsFiles) {
       const content = fs.readFileSync(path.join(assetsDir, file), 'utf-8')
       assert.ok(
-        !content.includes('"devDependencies"'),
+        !content.includes('devDependencies'),
         `Built JS bundle ${file} leaked package.json devDependencies`
+      )
+      assert.ok(
+        !content.includes('lint-staged'),
+        `Built JS bundle ${file} leaked package.json lint-staged config`
       )
     }
   })
@@ -267,10 +271,18 @@ describe('Build-output SSG seam (dist/)', () => {
     assert.ok(combinedCss.includes('15 118 110'), 'Light primary WCAG AA token (#0f766e) missing')
   })
 
-  it('renders Legal Pages with mosmatter1@gmail.com intact and without legacy DaisyUI or low-contrast styles', () => {
+  it('renders Legal Pages with accessible HTML, mosmatter1@gmail.com intact, and no legacy DaisyUI styles', () => {
     for (const route of LEGAL_ROUTES) {
       const html = readRouteHtml(route)
-      assert.ok(html.includes('mosmatter1@gmail.com'), `Missing contact email on ${route}`)
+      assert.ok(html.includes('mailto:mosmatter1@gmail.com'), `Missing contact mailto on ${route}`)
+      assert.ok(
+        html.includes('aria-label="Breadcrumb"'),
+        `Missing accessible breadcrumb nav on ${route}`
+      )
+      assert.ok(
+        html.includes('aria-labelledby="legal-contact-heading"'),
+        `Missing accessible contact landmark on ${route}`
+      )
       assert.ok(
         !html.includes('class="breadcrumbs"'),
         `Legacy DaisyUI breadcrumbs left on ${route}`

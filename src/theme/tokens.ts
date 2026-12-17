@@ -1,5 +1,5 @@
 /**
- * Theme runtime metadata & design tokens.
+ * Theme runtime metadata & DOM/storage helpers.
  * Color CSS custom properties live in `src/index.css` and are consumed by Tailwind utilities.
  */
 
@@ -8,24 +8,40 @@ export type ThemeName = 'myDark' | 'myLight'
 export const DEFAULT_THEME: ThemeName = 'myDark'
 export const THEME_STORAGE_KEY = 'theme'
 
-export const THEME_META: Record<
-  ThemeName,
-  { themeColor: string; colorScheme: 'dark' | 'light'; label: string }
-> = {
-  myDark: {
-    themeColor: '#0a0d14',
-    colorScheme: 'dark',
-    label: 'Dark'
-  },
-  myLight: {
-    themeColor: '#fafaf9',
-    colorScheme: 'light',
-    label: 'Light'
+export const THEME_META: Record<ThemeName, { themeColor: string; colorScheme: 'dark' | 'light' }> =
+  {
+    myDark: {
+      themeColor: '#0a0d14',
+      colorScheme: 'dark'
+    },
+    myLight: {
+      themeColor: '#fafaf9',
+      colorScheme: 'light'
+    }
   }
-}
 
 export function isThemeName(value: string | null | undefined): value is ThemeName {
   return value === 'myDark' || value === 'myLight'
+}
+
+export function resolveClientTheme(): ThemeName {
+  if (typeof window === 'undefined') return DEFAULT_THEME
+
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY)
+    if (isThemeName(stored)) return stored
+  } catch {
+    // Storage access may be blocked in restricted browsing modes
+  }
+
+  const applied = document.documentElement.getAttribute('data-theme')
+  if (isThemeName(applied)) return applied
+
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    return 'myLight'
+  }
+
+  return DEFAULT_THEME
 }
 
 export function applyThemeToDocument(theme: ThemeName): void {
@@ -41,5 +57,13 @@ export function applyThemeToDocument(theme: ThemeName): void {
   const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]')
   if (colorSchemeMeta) {
     colorSchemeMeta.setAttribute('content', meta.colorScheme)
+  }
+}
+
+export function persistTheme(theme: ThemeName): void {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme)
+  } catch {
+    // Theme is already applied to DOM even when storage is unavailable
   }
 }

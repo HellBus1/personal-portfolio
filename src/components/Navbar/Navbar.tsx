@@ -146,7 +146,7 @@ const Navbar = () => {
                     key={item.path}
                     to={item.path}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    className={`flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       isActive
                         ? 'bg-primary text-primary-content font-semibold'
                         : 'text-neutral-content/90 hover:bg-base-200'
@@ -160,7 +160,7 @@ const Navbar = () => {
               <div className='pt-2 mt-1 border-t border-base-content/15'>
                 <a
                   href='mailto:hello@mattrmost.com'
-                  className='flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary text-primary-content text-sm font-semibold'
+                  className='flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary hover:bg-primary-focus text-primary-content text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
                 >
                   <IoMailOutline size={16} aria-hidden='true' />
                   <span>Get in Touch</span>

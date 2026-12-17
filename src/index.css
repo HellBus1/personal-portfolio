@@ -58,7 +58,7 @@
     --color-base-100: 250 250 249; /* #fafaf9 */
     --color-base-200: 255 255 255; /* #ffffff */
     --color-base-300: 244 244 245; /* #f4f4f5 */
-    --color-base-content: 51 65 85; /* #334155 — >= 10:1 on base-100 */
+    --color-base-content: 30 41 59; /* #1e293b — 14.0:1 on base-100, >= 5.4:1 at /70 */
 
     --color-info: 3 105 161; /* #0369a1 */
     --color-success: 4 120 87; /* #047857 */
@@ -98,7 +98,8 @@
   /* Heading hierarchy */
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     @apply tracking-tight text-neutral-content font-bold;
   }
 
@@ -150,7 +151,7 @@
 
   /* Button refinements */
   .btn-primary-custom {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-content font-medium text-sm transition-all duration-150 hover:opacity-90 active:scale-[0.98] shadow-sm shadow-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-content font-medium text-sm transition-all duration-150 hover:bg-primary-focus active:scale-[0.98] shadow-sm shadow-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100;
   }
 
   .btn-secondary-custom {
@@ -174,6 +175,10 @@
 
   .prose h3 {
     @apply text-xl font-semibold text-neutral-content mt-6 mb-2;
+  }
+
+  .prose h4 {
+    @apply text-base font-semibold text-neutral-content mt-5 mb-2;
   }
 
   .prose p {

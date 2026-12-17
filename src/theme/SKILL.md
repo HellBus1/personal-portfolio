@@ -19,10 +19,10 @@ Semantic color tokens live as RGB-triplet CSS custom properties in [`src/index.c
 | **Primary Content** (`primary-content`) | `#042f2e` | `#ffffff` | Text on primary backgrounds |
 | **Secondary Accent** (`secondary`) | `#38bdf8` (Sky cyan) | `#0369a1` (WCAG AA sky, 5.9:1 on white) | Secondary highlights |
 | **High-Contrast Text** (`neutral-content`) | `#f1f5f9` (Crisp off-white) | `#0f172a` (Deep slate) | Headings & high-emphasis titles |
-| **Body Text** (`base-content`) | `#b0becf` (Light slate) | `#334155` (Deep slate) | Readable paragraph & muted copy |
+| **Body Text** (`base-content`) | `#b0becf` (Light slate) | `#1e293b` (Deep charcoal slate) | Readable paragraph & muted copy (`>= 5.4:1` at `/70`) |
 
 ## 3. Typography Rules
-- **Display Font**: `"Plus Jakarta Sans", "Inter", sans-serif` — loaded non-blockingly and applied via `.font-display` with `tracking-tight` (`-0.025em`).
+- **Display Font**: `"Plus Jakarta Sans", "Inter", sans-serif` — loaded non-blockingly and applied via `.font-display` (`letter-spacing: -0.025em`; `tracking-tight` uses `-0.015em`).
 - **Body Font**: `"Inter", system-ui, sans-serif` — self-hosted (`inter-var-latin.woff2`), preloaded, default for paragraphs, navigation, and controls.
 - **Monospace Font**: `font-mono` (`ui-monospace`, system monospace stack) for dates, version pills, labels, and technical metadata.
 
