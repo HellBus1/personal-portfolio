@@ -96,27 +96,17 @@ describe('App-Router Flagship Case Studies seam', () => {
     expect(main).toHaveTextContent(/garbage-collection-exploration/i)
     expect(main).not.toHaveTextContent(/coming soon/i)
 
-    const transactionalLink = within(main)
-      .getAllByRole('link')
-      .find(
-        (link) =>
-          link.getAttribute('href') ===
-          'https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c'
-      )
-    expect(transactionalLink).toBeDefined()
-    expect(transactionalLink).toHaveAttribute('target', '_blank')
-    expect(transactionalLink).toHaveAttribute('rel', 'noopener noreferrer')
-
-    const gcLink = within(main)
-      .getAllByRole('link')
-      .find(
-        (link) =>
-          link.getAttribute('href') ===
-          'https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08'
-      )
-    expect(gcLink).toBeDefined()
-    expect(gcLink).toHaveAttribute('target', '_blank')
-    expect(gcLink).toHaveAttribute('rel', 'noopener noreferrer')
+    const expectedMediumUrls = [
+      'https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c',
+      'https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08'
+    ]
+    const mainLinks = within(main).getAllByRole('link')
+    for (const url of expectedMediumUrls) {
+      const link = mainLinks.find((el) => el.getAttribute('href') === url)
+      expect(link).toBeDefined()
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
 
     expect(
       screen.getByRole('heading', { level: 2, name: /have a project or role in mind/i })

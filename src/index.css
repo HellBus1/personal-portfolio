@@ -199,16 +199,18 @@
     list-style-type: decimal;
   }
 
-  .prose code {
+  .prose :not(pre) > code {
     @apply bg-base-300 text-primary px-1.5 py-0.5 rounded text-xs font-mono border border-base-content/15;
   }
 
   .prose pre {
-    @apply bg-base-200 border border-base-content/15 p-4 rounded-xl overflow-x-auto my-5 font-mono text-xs sm:text-sm leading-relaxed;
+    @apply bg-base-200 border border-base-content/15 p-4 rounded-xl overflow-x-auto my-5 font-mono text-xs leading-relaxed sm:text-sm sm:leading-relaxed;
   }
 
   .prose pre code {
     @apply bg-transparent p-0 border-none text-neutral-content;
+    font-size: inherit;
+    line-height: inherit;
   }
 
   /* Semantic WCAG AA syntax highlighting tokens for rehype-highlight code blocks */
@@ -219,8 +221,6 @@
   }
 
   .prose .hljs-title,
-  .prose .hljs-title\.function_,
-  .prose .hljs-title\.class_,
   .prose .hljs-type {
     @apply text-secondary font-medium;
   }

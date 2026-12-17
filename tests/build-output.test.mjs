@@ -41,6 +41,13 @@ function readRouteHtml(route) {
   return fs.readFileSync(filePath, 'utf-8')
 }
 
+function readCombinedCss() {
+  const assetsDir = path.join(distDir, 'assets')
+  const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'))
+  assert.ok(cssFiles.length > 0, 'Expected at least one built CSS bundle')
+  return cssFiles.map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8')).join('\n')
+}
+
 function extractMeta(html, attr, key) {
   const attrFirst = `<meta[^>]*\\b${attr}=["']${key}["'][^>]*\\bcontent=["']([^"']*)["'][^>]*>`
   const contentFirst = `<meta[^>]*\\bcontent=["']([^"']*)["'][^>]*\\b${attr}=["']${key}["'][^>]*>`
@@ -473,11 +480,7 @@ describe('Build-output SSG seam (dist/)', () => {
     }
 
     // Syntax highlighting classes emitted by rehype-highlight have matching CSS styles
-    const assetsDir = path.join(distDir, 'assets')
-    const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'))
-    const combinedCss = cssFiles
-      .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
-      .join('\n')
+    const combinedCss = readCombinedCss()
     assert.ok(
       combinedCss.includes('.hljs-keyword'),
       'Built CSS missing syntax-highlighting styles for rehype-highlight code blocks'
@@ -540,12 +543,7 @@ describe('Build-output SSG seam (dist/)', () => {
       /<link[^>]*href=["']https:\/\/fonts\.googleapis\.com[^"']*["'][^>]*\srel=["']stylesheet["'][^>]*>/i
     )
 
-    const assetsDir = path.join(distDir, 'assets')
-    const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'))
-    assert.ok(cssFiles.length > 0, 'Expected at least one built CSS bundle')
-    const combinedCss = cssFiles
-      .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
-      .join('\n')
+    const combinedCss = readCombinedCss()
     assert.ok(!combinedCss.includes('--fallback-b1'), 'DaisyUI CSS tokens should be removed')
     assert.ok(combinedCss.includes('15 118 110'), 'Light primary WCAG AA token (#0f766e) missing')
   })

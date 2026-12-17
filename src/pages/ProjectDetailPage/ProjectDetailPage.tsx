@@ -25,7 +25,7 @@ const PROJECTS = projectsData as Project[]
 const MdxAnchor = ({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) => {
   if (href && /^https?:\/\//i.test(href)) {
     return (
-      <a href={href} target='_blank' rel='noopener noreferrer' {...props}>
+      <a {...props} href={href} target='_blank' rel='noopener noreferrer'>
         {children}
       </a>
     )
@@ -33,37 +33,35 @@ const MdxAnchor = ({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) 
 
   if (href && href.startsWith('/')) {
     return (
-      <Link to={href} className={props.className}>
+      <Link {...props} to={href}>
         {children}
       </Link>
     )
   }
 
   return (
-    <a href={href} {...props}>
+    <a {...props} href={href}>
       {children}
     </a>
   )
 }
 
-const MdxTable = ({ children, ...props }: ComponentPropsWithoutRef<'table'>) => (
+const MdxTable = ({ children, className = '', ...props }: ComponentPropsWithoutRef<'table'>) => (
   <div
     tabIndex={0}
-    role='region'
-    aria-label='Case study data table'
     className='overflow-x-auto my-6 rounded-xl border border-base-content/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
   >
-    <table {...props} className='my-0 border-0 rounded-none'>
+    <table {...props} className={`my-0 border-0 rounded-none ${className}`.trim()}>
       {children}
     </table>
   </div>
 )
 
-const MdxPre = ({ children, ...props }: ComponentPropsWithoutRef<'pre'>) => (
+const MdxPre = ({ children, className = '', ...props }: ComponentPropsWithoutRef<'pre'>) => (
   <pre
     {...props}
     tabIndex={0}
-    className='focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+    className={`focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className}`.trim()}
   >
     {children}
   </pre>
