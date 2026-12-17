@@ -257,6 +257,79 @@ describe('Build-output SSG seam (dist/)', () => {
     )
   })
 
+  it('pre-renders all three curated engineering Articles with verified dates, safe external links, and no ChatGPT post', () => {
+    const articlesHtml = readRouteHtml('/articles')
+    const homeHtml = readRouteHtml('/')
+
+    const expectedArticles = [
+      {
+        title: 'Transactional: What Happens When the Process Fails?',
+        url: 'https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c',
+        iso: '2025-06-30',
+        label: 'Jun 30, 2025'
+      },
+      {
+        title:
+          'Choosing a Garbage Collector in Spring Boot Effectively for Maximum Performance to Prevent Downtime',
+        url: 'https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08',
+        iso: '2025-01-12',
+        label: 'Jan 12, 2025'
+      },
+      {
+        title:
+          'React Native vs Flutter: Which Framework Reigns Supreme in Multiplatform Mobile Development?',
+        url: 'https://fakrii.medium.com/react-native-vs-flutter-which-framework-reigns-supreme-in-multiplatform-mobile-development-8de6ec12cf60',
+        iso: '2023-04-27',
+        label: 'Apr 27, 2023'
+      }
+    ]
+
+    for (const { title, url, iso, label } of expectedArticles) {
+      const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const safeExternalLinkPattern = new RegExp(
+        `<a\\b(?=[^>]*\\bhref="${escaped}")(?=[^>]*\\brel="noopener noreferrer")(?=[^>]*\\btarget="_blank")[^>]*>`,
+        'i'
+      )
+      const timePattern = new RegExp(
+        `<time\\b[^>]*\\bdatetime="${iso}"[^>]*>${label}<\\/time>`,
+        'i'
+      )
+
+      for (const [route, html] of [
+        ['/articles', articlesHtml],
+        ['/', homeHtml]
+      ]) {
+        assert.ok(html.includes(title), `${route} missing Article title "${title}"`)
+        assert.match(html, safeExternalLinkPattern, `${route} missing safe <a> for ${url}`)
+        assert.match(
+          html,
+          timePattern,
+          `${route} missing verified publication date ${iso} (${label})`
+        )
+      }
+    }
+
+    // Dated 2023 ChatGPT post and stale AI-workflow copy removed
+    for (const [route, html] of [
+      ['/articles', articlesHtml],
+      ['/', homeHtml]
+    ]) {
+      assert.ok(
+        !html.includes('Boost Your Productivity with ChatGPT'),
+        `${route} must not include removed 2023 ChatGPT post`
+      )
+    }
+
+    assert.ok(
+      !articlesHtml.includes('hover:scale-105'),
+      '/articles should not use hover:scale-105 transforms'
+    )
+    assert.ok(
+      !articlesHtml.includes('Articles &amp; Publications'),
+      '/articles should use canonical Glossary term "Articles" rather than "Publications"'
+    )
+  })
+
   it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {
     assert.equal(fs.existsSync(distSsrDir), false, 'Temporary dist-ssr directory should be removed')
 

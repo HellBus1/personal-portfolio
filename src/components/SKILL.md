@@ -1,6 +1,6 @@
 ---
 name: shared-components-guideline
-description: Standards and conventions for reusable UI components (Navbar, Footer, ThemeSwitcher, RootLayout).
+description: Standards and conventions for reusable UI components (Navbar, Footer, ThemeSwitcher, RootLayout, FilterSelect).
 ---
 
 # Shared Components Guideline
@@ -27,3 +27,7 @@ Each shared component lives in its own folder under `src/components/ComponentNam
 - Keep footer single-row on desktop with high-contrast metadata.
 - Read the app version via build-time `__APP_VERSION__` (never import `package.json` in client code).
 - Link to canonical social URLs (including `https://www.linkedin.com/in/syubban-fakhriya/`).
+
+## 5. FilterSelect Rules
+- Reuse `@/components/FilterSelect/FilterSelect` for archive filter dropdowns (`/projects`, `/articles`).
+- Always wire an explicit `<label htmlFor={id} className="sr-only">` and decorative `aria-hidden="true"` leading/chevron icons alongside `focus-visible:ring-2 focus-visible:ring-primary`.
