@@ -26,7 +26,7 @@ Each shared component lives in its own folder under `src/components/ComponentNam
 ## 4. Footer Rules
 - Keep footer single-row on desktop with high-contrast metadata.
 - Read the app version via build-time `__APP_VERSION__` (never import `package.json` in client code).
-- Link to canonical social URLs (including `https://www.linkedin.com/in/syubban-fakhriya/`).
+- Link to canonical social URLs (including `https://www.linkedin.com/in/syubban/`).
 
 ## 5. FilterSelect Rules
 - Reuse `@/components/FilterSelect/FilterSelect` for archive filter dropdowns (`/projects`, `/articles`).

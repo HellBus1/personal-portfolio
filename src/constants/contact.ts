@@ -1,5 +1,5 @@
 export const CONTACT_EMAIL = 'hello@mattrmost.com'
-export const LINKEDIN_URL = 'https://www.linkedin.com/in/syubban-fakhriya/'
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/syubban/'
 export const GITHUB_URL = 'https://github.com/HellBus1'
 export const MEDIUM_URL = 'https://medium.com/@fakrii'
 export const INSTAGRAM_URL = 'https://instagram.com/mattr.most'

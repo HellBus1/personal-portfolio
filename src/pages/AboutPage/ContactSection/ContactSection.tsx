@@ -15,7 +15,7 @@ interface ContactChannel {
 const CONTACT_CHANNELS: ContactChannel[] = [
   {
     name: 'LinkedIn',
-    handle: 'in/syubban-fakhriya',
+    handle: 'in/syubban',
     description: 'Best for recruiting, engineering roles, and professional messages',
     href: LINKEDIN_URL,
     icon: <SiLinkedin size={18} aria-hidden='true' />

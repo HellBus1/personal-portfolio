@@ -347,16 +347,15 @@ describe('Build-output SSG seam (dist/)', () => {
       '/about meta description should reflect 3+ years of experience'
     )
 
-    // Canonical LinkedIn, direct email, and GitHub links (never stale /in/syubban)
+    // Canonical LinkedIn, direct email, and GitHub links (never broken /in/syubban-fakhriya)
     assert.match(
       aboutHtml,
-      /<a\b[^>]*\bhref="https:\/\/www\.linkedin\.com\/in\/syubban-fakhriya\/"/i,
+      /<a\b[^>]*\bhref="https:\/\/www\.linkedin\.com\/in\/syubban\/"/i,
       '/about missing canonical LinkedIn link'
     )
-    assert.doesNotMatch(
-      aboutHtml,
-      /href="https:\/\/linkedin\.com\/in\/syubban"/i,
-      '/about must not use stale linkedin.com/in/syubban URL'
+    assert.ok(
+      !aboutHtml.includes('syubban-fakhriya'),
+      '/about must not contain broken syubban-fakhriya LinkedIn URL'
     )
     assert.match(
       aboutHtml,

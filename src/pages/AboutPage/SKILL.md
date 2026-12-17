@@ -20,5 +20,5 @@ The About page uses a focused max container width (`max-w-4xl`) with `space-y-14
 
 ## 3. Direct Contact & Color Rules
 - Never use a `mailto:`-hack `<form>` or hardcoded social hex colors (`#0a66c2`, `#e1306c`).
-- Read canonical email and social URLs from `@/constants/contact` (including `https://www.linkedin.com/in/syubban-fakhriya/` and `https://github.com/HellBus1`).
+- Read canonical email and social URLs from `@/constants/contact` (including `https://www.linkedin.com/in/syubban/` and `https://github.com/HellBus1`).
 - Use `@/components/CopyEmailButton/CopyEmailButton` so clipboard copy announces accessible confirmation/failure feedback via an external `role="status"` live region.

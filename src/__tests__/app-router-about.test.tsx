@@ -59,15 +59,15 @@ describe('App-Router About seam', () => {
     expect(screen.queryByText(/Business-First Architecture/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/User-Centric Empathy/i)).not.toBeInTheDocument()
 
-    // Canonical LinkedIn link is present in the Overview and Contact sections (never stale /in/syubban)
+    // Canonical LinkedIn link is present in the Overview and Contact sections (never broken /in/syubban-fakhriya)
     const allLinks = screen.getAllByRole('link')
-    const staleLinkedInLinks = allLinks.filter(
-      (link) => link.getAttribute('href') === 'https://linkedin.com/in/syubban'
+    const brokenLinkedInLinks = allLinks.filter((link) =>
+      link.getAttribute('href')?.includes('syubban-fakhriya')
     )
-    expect(staleLinkedInLinks).toHaveLength(0)
+    expect(brokenLinkedInLinks).toHaveLength(0)
 
     const canonicalLinkedInLinks = allLinks.filter(
-      (link) => link.getAttribute('href') === 'https://www.linkedin.com/in/syubban-fakhriya/'
+      (link) => link.getAttribute('href') === 'https://www.linkedin.com/in/syubban/'
     )
     expect(canonicalLinkedInLinks.length).toBeGreaterThanOrEqual(2)
     for (const link of canonicalLinkedInLinks) {
@@ -103,7 +103,7 @@ describe('App-Router About seam', () => {
 
     const linkedInLink = contact
       .getAllByRole('link')
-      .find((link) => link.getAttribute('href') === 'https://www.linkedin.com/in/syubban-fakhriya/')
+      .find((link) => link.getAttribute('href') === 'https://www.linkedin.com/in/syubban/')
     expect(linkedInLink).toBeDefined()
     expect(linkedInLink).toHaveAttribute('target', '_blank')
     expect(linkedInLink).toHaveAttribute('rel', 'noopener noreferrer')

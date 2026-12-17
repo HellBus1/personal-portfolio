@@ -89,7 +89,7 @@ describe('App-Router shell, theme, and Legal Pages seam', () => {
     expect(projectsLinks.some((link) => link.getAttribute('aria-current') === 'page')).toBe(true)
 
     const linkedinLink = screen.getByRole('link', { name: /linkedin profile/i })
-    expect(linkedinLink).toHaveAttribute('href', 'https://www.linkedin.com/in/syubban-fakhriya/')
+    expect(linkedinLink).toHaveAttribute('href', 'https://www.linkedin.com/in/syubban/')
 
     expect(screen.getByText(/^v\d+\.\d+\.\d+$/)).toBeInTheDocument()
   })
