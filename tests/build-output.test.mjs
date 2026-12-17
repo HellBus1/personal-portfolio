@@ -217,35 +217,39 @@ describe('Build-output SSG seam (dist/)', () => {
   it('emits crawlable <a> links for Flagship Case Studies and direct external links for lightweight Projects', () => {
     for (const route of ['/', '/projects']) {
       const html = readRouteHtml(route)
-      assert.ok(html.includes('href="/projects/ventnote"'), `${route} missing VentNote <a> link`)
-      assert.ok(
-        html.includes('href="/projects/investcount"'),
-        `${route} missing InvestCount <a> link`
+      assert.match(html, /<a\b[^>]*\bhref="\/projects\/ventnote"/i, `${route} missing VentNote <a>`)
+      assert.match(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/investcount"/i,
+        `${route} missing InvestCount <a>`
       )
-      assert.ok(
-        html.includes('href="/projects/spring-boot-exploration"'),
-        `${route} missing Spring Boot Exploration <a> link`
+      assert.match(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/spring-boot-exploration"/i,
+        `${route} missing Spring Boot Exploration <a>`
       )
-      assert.ok(
-        !html.includes('href="/projects/ventfit"'),
+      assert.doesNotMatch(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/ventfit"/i,
         `${route} must not link to retired /projects/ventfit`
       )
-      assert.ok(
-        !html.includes('href="/projects/react-tailwind-starter"'),
+      assert.doesNotMatch(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/react-tailwind-starter"/i,
         `${route} must not link to retired /projects/react-tailwind-starter`
       )
     }
 
     const projectsHtml = readRouteHtml('/projects')
-    assert.ok(
-      projectsHtml.includes(
-        'https://play.google.com/store/apps/details?id=com.digiventure.ventfit'
-      ),
-      '/projects missing direct Play Store link for VentFit'
+    assert.match(
+      projectsHtml,
+      /<a\b[^>]*\bhref="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.digiventure\.ventfit"/i,
+      '/projects missing direct Play Store <a> link for VentFit'
     )
-    assert.ok(
-      projectsHtml.includes('https://github.com/HellBus1/ts-react-tailwind-starter'),
-      '/projects missing direct GitHub link for ts-react-tailwind-starter'
+    assert.match(
+      projectsHtml,
+      /<a\b[^>]*\bhref="https:\/\/github\.com\/HellBus1\/ts-react-tailwind-starter"/i,
+      '/projects missing direct GitHub <a> link for ts-react-tailwind-starter'
     )
     assert.ok(
       !projectsHtml.includes('hover:scale-105'),

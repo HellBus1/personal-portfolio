@@ -29,5 +29,5 @@ All **Projects** live in `src/data/projects.json` matching `Project` in `src/mod
 - `hasCaseStudy`: boolean (`true` only when a full **Case Study** exists)
 - `year`: string (e.g. `"2024"`)
 - `platform`: `"web" | "android" | "ios"`
-- `externalLabel`: honest link label (e.g. `"Google Play"`, `"Live App"`, `"GitHub Repo"`)
+- `externalLabel`: honest link label (e.g. `"Google Play"`, `"Live App"`, `"GitHub"`)
 - `highlight`: optional concise proof summary

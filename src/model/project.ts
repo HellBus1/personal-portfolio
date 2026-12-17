@@ -25,6 +25,10 @@ export function getFlagshipProjects(projects: Project[]): Project[] {
   return projects.filter((project) => project.hasCaseStudy && project.featured)
 }
 
+export function getCaseStudyProjects(projects: Project[]): Project[] {
+  return projects.filter((project) => project.hasCaseStudy)
+}
+
 export function getLightweightProjects(projects: Project[]): Project[] {
   return projects.filter((project) => !project.hasCaseStudy)
 }

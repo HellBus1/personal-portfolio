@@ -1,6 +1,6 @@
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useParams, Link, Navigate } from 'react-router-dom'
 import RootLayout from '@/components/RootLayout/RootLayout'
+import NotFoundPage from '@/pages/NotFoundPage/NotFoundPage'
 import { IoArrowBackOutline, IoShareOutline } from 'react-icons/io5'
 import projectsData from '@/data/projects.json'
 import { Project } from '@/model/project'
@@ -16,31 +16,21 @@ const PROJECTS = projectsData as Project[]
 
 const ProjectDetailPage = () => {
   const { projectId } = useParams<{ projectId: string }>()
-  const navigate = useNavigate()
 
   const candidate = PROJECTS.find((p) => p.id === projectId) || null
-  const project = candidate?.hasCaseStudy ? candidate : null
 
-  useEffect(() => {
-    if (!project) {
-      navigate('/projects', { replace: true })
-    }
-  }, [project, navigate])
+  if (!candidate) {
+    return <NotFoundPage />
+  }
 
+  if (!candidate.hasCaseStudy) {
+    return <Navigate to='/projects' replace />
+  }
+
+  const project = candidate
   const MDXContent = projectId
     ? projectModules[`../../content/projects/${projectId}.mdx`]?.default || null
     : null
-
-  if (!project) {
-    return (
-      <RootLayout>
-        <div className='w-full max-w-4xl mx-auto px-6 md:px-12 py-32 text-center'>
-          <div className='inline-block w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3' />
-          <p className='text-xs text-base-content/70'>Loading project narrative...</p>
-        </div>
-      </RootLayout>
-    )
-  }
 
   return (
     <RootLayout>

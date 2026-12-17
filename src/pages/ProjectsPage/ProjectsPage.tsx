@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react'
+import { ReactNode, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import projectsDataRaw from '@/data/projects.json'
-import { getFlagshipProjects, getLightweightProjects, Project } from '@/model/project'
+import { getCaseStudyProjects, getLightweightProjects, Project } from '@/model/project'
 import RootLayout from '@/components/RootLayout/RootLayout'
 import TitleSection from '@/pages/ProjectsPage/components/TitleSection/TitleSection'
 import ProjectItem from '@/pages/ProjectsPage/components/ProjectItem/ProjectItem'
@@ -15,6 +15,58 @@ import {
 } from 'react-icons/io5'
 
 const ALL_PROJECTS = projectsDataRaw as Project[]
+const CASE_STUDY_PROJECTS = getCaseStudyProjects(ALL_PROJECTS)
+const LIGHTWEIGHT_PROJECTS = getLightweightProjects(ALL_PROJECTS)
+
+interface FilterSelectProps {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  defaultOption: string
+  options: { value: string; label: string }[]
+  icon: ReactNode
+}
+
+const FilterSelect = ({
+  id,
+  label,
+  value,
+  onChange,
+  defaultOption,
+  options,
+  icon
+}: FilterSelectProps) => (
+  <div className='relative'>
+    <label htmlFor={id} className='sr-only'>
+      {label}
+    </label>
+    <span
+      aria-hidden='true'
+      className='absolute left-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
+    >
+      {icon}
+    </span>
+    <select
+      id={id}
+      className='w-full h-10 pl-9 pr-9 rounded-lg bg-base-100 border border-base-content/20 text-sm text-neutral-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-colors appearance-none cursor-pointer'
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      <option value=''>{defaultOption}</option>
+      {options.map((opt) => (
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
+        </option>
+      ))}
+    </select>
+    <IoChevronDownOutline
+      aria-hidden='true'
+      className='absolute right-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
+      size={15}
+    />
+  </div>
+)
 
 const ProjectsPage = () => {
   const [search, setSearch] = useState('')
@@ -22,22 +74,27 @@ const ProjectsPage = () => {
   const [platform, setPlatform] = useState('')
   const [year, setYear] = useState('')
 
-  const stacks = useMemo(
+  const stackOptions = useMemo(
     () =>
-      Array.from(new Set(ALL_PROJECTS.flatMap((p) => p.stacks.map((s) => s.toLowerCase())))).sort(),
+      Array.from(new Set(ALL_PROJECTS.flatMap((p) => p.stacks.map((s) => s.toLowerCase()))))
+        .sort()
+        .map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) })),
     []
   )
 
-  const years = useMemo(
+  const platformOptions = useMemo(
     () =>
-      Array.from(new Set(ALL_PROJECTS.map((p) => p.year).filter(Boolean))).sort((a, b) =>
-        b.localeCompare(a)
-      ),
+      Array.from(new Set(ALL_PROJECTS.map((p) => p.platform).filter(Boolean)))
+        .sort()
+        .map((p) => ({ value: p, label: p.charAt(0).toUpperCase() + p.slice(1) })),
     []
   )
 
-  const platforms = useMemo(
-    () => Array.from(new Set(ALL_PROJECTS.map((p) => p.platform).filter(Boolean))).sort(),
+  const yearOptions = useMemo(
+    () =>
+      Array.from(new Set(ALL_PROJECTS.map((p) => p.year).filter(Boolean)))
+        .sort((a, b) => b.localeCompare(a))
+        .map((y) => ({ value: y, label: y })),
     []
   )
 
@@ -57,9 +114,6 @@ const ProjectsPage = () => {
       return matchesSearch && matchesStack && matchesPlatform && matchesYear
     })
   }, [search, stack, platform, year])
-
-  const flagshipProjects = useMemo(() => getFlagshipProjects(ALL_PROJECTS), [])
-  const lightweightProjects = useMemo(() => getLightweightProjects(ALL_PROJECTS), [])
 
   const hasActiveFilters = Boolean(search.trim() || stack || platform || year)
 
@@ -115,95 +169,35 @@ const ProjectsPage = () => {
               />
             </div>
 
-            {/* Stack Select */}
-            <div className='relative'>
-              <label htmlFor='projects-stack' className='sr-only'>
-                Filter by tech stack
-              </label>
-              <IoCodeSlashOutline
-                aria-hidden='true'
-                className='absolute left-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
-                size={16}
-              />
-              <select
-                id='projects-stack'
-                className='w-full h-10 pl-9 pr-9 rounded-lg bg-base-100 border border-base-content/20 text-sm text-neutral-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-colors appearance-none cursor-pointer'
-                value={stack}
-                onChange={(e) => setStack(e.target.value)}
-              >
-                <option value=''>All Tech</option>
-                {stacks.map((s) => (
-                  <option key={s} value={s}>
-                    {s.charAt(0).toUpperCase() + s.slice(1)}
-                  </option>
-                ))}
-              </select>
-              <IoChevronDownOutline
-                aria-hidden='true'
-                className='absolute right-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
-                size={15}
-              />
-            </div>
+            <FilterSelect
+              id='projects-stack'
+              label='Filter by tech stack'
+              value={stack}
+              onChange={setStack}
+              defaultOption='All Tech'
+              options={stackOptions}
+              icon={<IoCodeSlashOutline size={16} />}
+            />
 
-            {/* Platform Select */}
-            <div className='relative'>
-              <label htmlFor='projects-platform' className='sr-only'>
-                Filter by platform
-              </label>
-              <IoPhonePortraitOutline
-                aria-hidden='true'
-                className='absolute left-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
-                size={16}
-              />
-              <select
-                id='projects-platform'
-                className='w-full h-10 pl-9 pr-9 rounded-lg bg-base-100 border border-base-content/20 text-sm text-neutral-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-colors appearance-none cursor-pointer'
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value)}
-              >
-                <option value=''>All Platforms</option>
-                {platforms.map((p) => (
-                  <option key={p} value={p}>
-                    {p.charAt(0).toUpperCase() + p.slice(1)}
-                  </option>
-                ))}
-              </select>
-              <IoChevronDownOutline
-                aria-hidden='true'
-                className='absolute right-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
-                size={15}
-              />
-            </div>
+            <FilterSelect
+              id='projects-platform'
+              label='Filter by platform'
+              value={platform}
+              onChange={setPlatform}
+              defaultOption='All Platforms'
+              options={platformOptions}
+              icon={<IoPhonePortraitOutline size={16} />}
+            />
 
-            {/* Year Select */}
-            <div className='relative'>
-              <label htmlFor='projects-year' className='sr-only'>
-                Filter by year
-              </label>
-              <IoCalendarOutline
-                aria-hidden='true'
-                className='absolute left-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
-                size={16}
-              />
-              <select
-                id='projects-year'
-                className='w-full h-10 pl-9 pr-9 rounded-lg bg-base-100 border border-base-content/20 text-sm text-neutral-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-colors appearance-none cursor-pointer'
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-              >
-                <option value=''>All Years</option>
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-              <IoChevronDownOutline
-                aria-hidden='true'
-                className='absolute right-3 top-1/2 -translate-y-1/2 text-base-content/75 pointer-events-none'
-                size={15}
-              />
-            </div>
+            <FilterSelect
+              id='projects-year'
+              label='Filter by year'
+              value={year}
+              onChange={setYear}
+              defaultOption='All Years'
+              options={yearOptions}
+              icon={<IoCalendarOutline size={16} />}
+            />
           </div>
 
           {/* Results Counter & Reset */}
@@ -247,37 +241,40 @@ const ProjectsPage = () => {
               )}
             </div>
           ) : hasActiveFilters ? (
-            <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-              {filteredProjects.map((project) => (
-                <ProjectItem key={project.id} project={project} />
-              ))}
-            </div>
+            <section aria-labelledby='filtered-projects-heading'>
+              <h2 id='filtered-projects-heading' className='sr-only'>
+                Matching projects
+              </h2>
+              <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+                {filteredProjects.map((project) => (
+                  <ProjectItem key={project.id} project={project} />
+                ))}
+              </div>
+            </section>
           ) : (
             <div className='space-y-14'>
               {/* Flagship Projects with full Case Studies */}
               <section aria-labelledby='flagship-projects-heading'>
-                <div className='flex items-baseline justify-between gap-4 mb-6'>
-                  <div>
-                    <h2
-                      id='flagship-projects-heading'
-                      className='text-xl sm:text-2xl font-bold font-display text-neutral-content tracking-tight'
-                    >
-                      Flagship Case Studies
-                    </h2>
-                    <p className='text-sm text-base-content mt-1'>
-                      Deep dives covering problem context, architecture, trade-offs, and shipped
-                      outcomes.
-                    </p>
-                  </div>
+                <div className='mb-6'>
+                  <h2
+                    id='flagship-projects-heading'
+                    className='text-xl sm:text-2xl font-bold font-display text-neutral-content tracking-tight'
+                  >
+                    Flagship Case Studies
+                  </h2>
+                  <p className='text-sm text-base-content mt-1'>
+                    Deep dives covering problem context, architecture, trade-offs, and shipped
+                    outcomes.
+                  </p>
                 </div>
                 <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-                  {flagshipProjects.map((project) => (
+                  {CASE_STUDY_PROJECTS.map((project) => (
                     <ProjectItem key={project.id} project={project} />
                   ))}
                 </div>
               </section>
 
-              {/* Lightweight Projects */}
+              {/* Compact Lightweight Projects */}
               <section
                 aria-labelledby='more-projects-heading'
                 className='pt-10 border-t border-base-content/15'
@@ -290,12 +287,12 @@ const ProjectsPage = () => {
                     More Shipped Work
                   </h2>
                   <p className='text-sm text-base-content mt-1'>
-                    Published utilities and open-source starter repositories linking directly to
+                    Published utilities and open-source starter templates linking directly to
                     storefront and source.
                   </p>
                 </div>
-                <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                  {lightweightProjects.map((project) => (
+                <div className='grid grid-cols-1 lg:grid-cols-2 gap-5'>
+                  {LIGHTWEIGHT_PROJECTS.map((project) => (
                     <ProjectItem key={project.id} project={project} />
                   ))}
                 </div>

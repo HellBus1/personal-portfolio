@@ -85,4 +85,14 @@ describe('App-Router Projects archive seam', () => {
     expect(sectionHrefs).toContain('/projects/investcount')
     expect(sectionHrefs).toContain('/projects/spring-boot-exploration')
   })
+
+  it('redirects retired non-Case-Study project routes to /projects and renders 404 for unknown slugs', () => {
+    const { router, unmount } = renderAtRoute(['/projects/ventfit'])
+    expect(router.state.location.pathname).toBe('/projects')
+    expect(screen.queryByText(/coming soon/i)).not.toBeInTheDocument()
+    unmount()
+
+    renderAtRoute(['/projects/nonexistent-slug'])
+    expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeInTheDocument()
+  })
 })
