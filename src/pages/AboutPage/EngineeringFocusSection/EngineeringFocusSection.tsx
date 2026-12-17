@@ -1,7 +1,7 @@
 interface FocusArea {
   index: string
   title: string
-  audience: string
+  scope: string
   description: string
 }
 
@@ -9,21 +9,21 @@ const FOCUS_AREAS: FocusArea[] = [
   {
     index: '01',
     title: 'Backend & Payment Systems',
-    audience: 'Enterprise APIs & JVM Performance',
+    scope: 'Enterprise APIs & JVM Performance',
     description:
       'Building Java and Spring Boot services where @Transactional boundaries, SQL query plans, and JVM garbage collection tuning directly protect uptime and data integrity.'
   },
   {
     index: '02',
     title: 'Full-Stack Web Applications',
-    audience: 'React, TypeScript & Static Pre-Rendering',
+    scope: 'React, TypeScript & Static Pre-Rendering',
     description:
       'Delivering fast, accessible React and TypeScript interfaces — from financial calculators like InvestCount to SEO-ready static builds with WCAG AA dark and light themes.'
   },
   {
     index: '03',
     title: 'Pragmatic Mobile & Developer Tooling',
-    audience: 'Kotlin, Jetpack Compose & Flutter',
+    scope: 'Kotlin, Jetpack Compose & Flutter',
     description:
       'Shipping offline-first Android apps (like VentNote on Google Play with Room SQLite and a ~2.95 MB footprint) alongside reusable TypeScript starter templates.'
   }
@@ -58,7 +58,7 @@ const EngineeringFocusSection = () => {
                 {area.index}
               </span>
               <h3 className='text-base font-bold text-neutral-content'>{area.title}</h3>
-              <p className='text-xs text-base-content/85 mt-0.5'>{area.audience}</p>
+              <p className='text-xs text-base-content/85 mt-0.5'>{area.scope}</p>
             </div>
             <p className='text-sm text-base-content leading-relaxed'>{area.description}</p>
           </li>

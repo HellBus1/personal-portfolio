@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 import { IoAlertCircleOutline, IoCheckmarkOutline, IoCopyOutline } from 'react-icons/io5'
 import { CONTACT_EMAIL } from '@/constants/contact'
+
+const FEEDBACK_RESET_MS = 2500
 
 export interface CopyEmailButtonProps {
   email?: string
   className?: string
-  feedbackResetMs?: number
+  trailingAction?: ReactNode
 }
 
 type CopyState = 'idle' | 'copied' | 'failed'
@@ -37,7 +39,7 @@ function legacyCopyText(text: string): boolean {
 const CopyEmailButton = ({
   email = CONTACT_EMAIL,
   className = '',
-  feedbackResetMs = 2500
+  trailingAction
 }: CopyEmailButtonProps) => {
   const [copyState, setCopyState] = useState<CopyState>('idle')
   const [statusMessage, setStatusMessage] = useState('')
@@ -74,7 +76,7 @@ const CopyEmailButton = ({
       setCopyState('idle')
       setStatusMessage('')
       timerRef.current = null
-    }, feedbackResetMs)
+    }, FEEDBACK_RESET_MS)
   }
 
   const handleCopy = async () => {
@@ -95,26 +97,27 @@ const CopyEmailButton = ({
   }
 
   const buttonLabel =
-    copyState === 'copied' ? 'Copied Email' : copyState === 'failed' ? 'Copy Failed' : 'Copy Email'
+    copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy Failed' : 'Copy Email'
 
   return (
-    <span className='inline-flex flex-col items-start gap-1.5'>
-      <button
-        type='button'
-        onClick={handleCopy}
-        data-copied={copyState === 'copied' ? '' : undefined}
-        data-failed={copyState === 'failed' ? '' : undefined}
-        className={`btn-primary-custom min-h-[40px] min-w-[40px] ${className}`.trim()}
-      >
-        {copyState === 'copied' ? (
-          <IoCheckmarkOutline size={16} aria-hidden='true' />
-        ) : copyState === 'failed' ? (
-          <IoAlertCircleOutline size={16} aria-hidden='true' />
-        ) : (
-          <IoCopyOutline size={16} aria-hidden='true' />
-        )}
-        <span>{buttonLabel}</span>
-      </button>
+    <div className='flex flex-col items-start gap-2'>
+      <div className='flex flex-wrap items-center gap-3'>
+        <button
+          type='button'
+          onClick={handleCopy}
+          className={`btn-primary-custom min-h-[40px] min-w-[8.5rem] ${className}`.trim()}
+        >
+          {copyState === 'copied' ? (
+            <IoCheckmarkOutline size={16} aria-hidden='true' />
+          ) : copyState === 'failed' ? (
+            <IoAlertCircleOutline size={16} aria-hidden='true' />
+          ) : (
+            <IoCopyOutline size={16} aria-hidden='true' />
+          )}
+          <span>{buttonLabel}</span>
+        </button>
+        {trailingAction}
+      </div>
 
       <span
         role='status'
@@ -130,7 +133,7 @@ const CopyEmailButton = ({
       >
         {statusMessage}
       </span>
-    </span>
+    </div>
   )
 }
 

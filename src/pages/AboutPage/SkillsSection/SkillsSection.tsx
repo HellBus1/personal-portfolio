@@ -1,24 +1,8 @@
-import { ReactElement } from 'react'
-import {
-  SiDart,
-  SiDocker,
-  SiFigma,
-  SiFlutter,
-  SiGit,
-  SiHibernate,
-  SiJetpackcompose,
-  SiKotlin,
-  SiReact,
-  SiSpringboot,
-  SiTailwindcss,
-  SiTypescript,
-  SiVite
-} from 'react-icons/si'
-import { FaDatabase, FaJava, FaNode } from 'react-icons/fa'
+import { getStackIcon } from '@/theme'
 
 interface SkillItem {
   name: string
-  icon: ReactElement
+  iconKey: string
 }
 
 interface SkillCategory {
@@ -30,37 +14,37 @@ const SKILL_CATEGORIES: SkillCategory[] = [
   {
     title: 'Backend & Data',
     skills: [
-      { name: 'Java', icon: <FaJava size={15} aria-hidden='true' /> },
-      { name: 'Spring Boot', icon: <SiSpringboot size={15} aria-hidden='true' /> },
-      { name: 'JPA / Hibernate', icon: <SiHibernate size={15} aria-hidden='true' /> },
-      { name: 'SQL & Databases', icon: <FaDatabase size={14} aria-hidden='true' /> },
-      { name: 'Node.js', icon: <FaNode size={16} aria-hidden='true' /> }
+      { name: 'Java', iconKey: 'java' },
+      { name: 'Spring Boot', iconKey: 'springboot' },
+      { name: 'JPA / Hibernate', iconKey: 'hibernate' },
+      { name: 'SQL & Databases', iconKey: 'sql' },
+      { name: 'Node.js', iconKey: 'node.js' }
     ]
   },
   {
     title: 'Frontend & Web',
     skills: [
-      { name: 'React', icon: <SiReact size={15} aria-hidden='true' /> },
-      { name: 'TypeScript', icon: <SiTypescript size={14} aria-hidden='true' /> },
-      { name: 'Tailwind CSS', icon: <SiTailwindcss size={15} aria-hidden='true' /> },
-      { name: 'Vite', icon: <SiVite size={15} aria-hidden='true' /> }
+      { name: 'React', iconKey: 'react' },
+      { name: 'TypeScript', iconKey: 'typescript' },
+      { name: 'Tailwind CSS', iconKey: 'tailwindcss' },
+      { name: 'Vite', iconKey: 'vite' }
     ]
   },
   {
     title: 'Mobile Development',
     skills: [
-      { name: 'Kotlin', icon: <SiKotlin size={14} aria-hidden='true' /> },
-      { name: 'Jetpack Compose', icon: <SiJetpackcompose size={15} aria-hidden='true' /> },
-      { name: 'Flutter', icon: <SiFlutter size={14} aria-hidden='true' /> },
-      { name: 'Dart', icon: <SiDart size={14} aria-hidden='true' /> }
+      { name: 'Kotlin', iconKey: 'kotlin' },
+      { name: 'Jetpack Compose', iconKey: 'jetpack compose' },
+      { name: 'Flutter', iconKey: 'flutter' },
+      { name: 'Dart', iconKey: 'dart' }
     ]
   },
   {
     title: 'Tooling & Delivery',
     skills: [
-      { name: 'Git', icon: <SiGit size={15} aria-hidden='true' /> },
-      { name: 'Docker', icon: <SiDocker size={15} aria-hidden='true' /> },
-      { name: 'Figma', icon: <SiFigma size={14} aria-hidden='true' /> }
+      { name: 'Git', iconKey: 'git' },
+      { name: 'Docker', iconKey: 'docker' },
+      { name: 'Figma', iconKey: 'figma' }
     ]
   }
 ]
@@ -94,12 +78,15 @@ const SkillsSection = () => {
             </h3>
 
             <ul className='flex flex-wrap gap-2'>
-              {category.skills.map((skill) => (
-                <li key={skill.name} className='tag-pill'>
-                  <span className='text-primary'>{skill.icon}</span>
-                  <span>{skill.name}</span>
-                </li>
-              ))}
+              {category.skills.map((skill) => {
+                const icon = getStackIcon(skill.iconKey, 15)
+                return (
+                  <li key={skill.name} className='tag-pill'>
+                    {icon && <span className='text-primary'>{icon}</span>}
+                    <span>{skill.name}</span>
+                  </li>
+                )
+              })}
             </ul>
           </div>
         ))}

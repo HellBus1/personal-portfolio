@@ -1,8 +1,8 @@
 import { ReactElement } from 'react'
 import { IoArrowForwardOutline, IoMailOutline } from 'react-icons/io5'
-import { SiGithub, SiLinkedin, SiMedium } from 'react-icons/si'
+import { SiGithub, SiLinkedin } from 'react-icons/si'
 import CopyEmailButton from '@/components/CopyEmailButton/CopyEmailButton'
-import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL, MEDIUM_URL } from '@/constants/contact'
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from '@/constants/contact'
 
 interface ContactChannel {
   name: string
@@ -26,13 +26,6 @@ const CONTACT_CHANNELS: ContactChannel[] = [
     description: 'Source code for Flagship Projects, experiments, and open-source tools',
     href: GITHUB_URL,
     icon: <SiGithub size={18} aria-hidden='true' />
-  },
-  {
-    name: 'Medium',
-    handle: '@fakrii',
-    description: 'Technical Articles on Spring Boot transactions, JVM GC, and mobile',
-    href: MEDIUM_URL,
-    icon: <SiMedium size={18} aria-hidden='true' />
   }
 ]
 
@@ -72,13 +65,15 @@ const ContactSection = () => {
               {CONTACT_EMAIL}
             </p>
 
-            <div className='flex flex-wrap items-start gap-3'>
-              <CopyEmailButton email={CONTACT_EMAIL} />
-              <a href={`mailto:${CONTACT_EMAIL}`} className='btn-secondary-custom min-h-[40px]'>
-                <IoMailOutline size={16} aria-hidden='true' />
-                <span>Send Email</span>
-              </a>
-            </div>
+            <CopyEmailButton
+              email={CONTACT_EMAIL}
+              trailingAction={
+                <a href={`mailto:${CONTACT_EMAIL}`} className='btn-secondary-custom min-h-[40px]'>
+                  <IoMailOutline size={16} aria-hidden='true' />
+                  <span>Send Email</span>
+                </a>
+              }
+            />
           </div>
 
           <p className='pt-4 border-t border-base-content/15 text-xs text-base-content/85'>
@@ -86,10 +81,10 @@ const ContactSection = () => {
           </p>
         </div>
 
-        {/* Direct Profiles */}
+        {/* Direct Channels */}
         <div className='card-clean p-6 flex flex-col justify-between'>
           <div>
-            <h3 className='text-base font-bold text-neutral-content mb-4'>Direct Profiles</h3>
+            <h3 className='text-base font-bold text-neutral-content mb-4'>Direct Channels</h3>
             <ul className='divide-y divide-base-content/15 border-y border-base-content/15'>
               {CONTACT_CHANNELS.map((channel) => (
                 <li key={channel.name}>
@@ -97,7 +92,7 @@ const ContactSection = () => {
                     href={channel.href}
                     target='_blank'
                     rel='noopener noreferrer'
-                    className='flex items-center justify-between gap-4 py-3.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md'
+                    className='flex items-center justify-between gap-4 py-4 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md'
                   >
                     <div className='flex items-start gap-3 min-w-0'>
                       <span className='mt-0.5 text-primary flex-shrink-0'>{channel.icon}</span>
@@ -110,7 +105,7 @@ const ContactSection = () => {
                             {channel.handle}
                           </span>
                         </div>
-                        <p className='text-xs text-base-content/85 mt-0.5 leading-relaxed'>
+                        <p className='text-xs text-base-content/85 mt-1 leading-relaxed'>
                           {channel.description}
                         </p>
                       </div>
@@ -125,6 +120,10 @@ const ContactSection = () => {
               ))}
             </ul>
           </div>
+
+          <p className='pt-4 mt-4 border-t border-base-content/15 text-xs text-base-content/85'>
+            Open to senior engineering roles &amp; select freelance projects.
+          </p>
         </div>
       </div>
     </section>

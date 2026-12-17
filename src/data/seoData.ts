@@ -1,3 +1,5 @@
+import { GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, MEDIUM_URL } from '@/constants/contact'
+
 export interface RouteSEO {
   path: string
   title: string
@@ -35,12 +37,7 @@ export const personSchema = {
   },
   description:
     'Full-Stack Developer and Content Writer specialized in Java, Spring Boot, React, TypeScript, Kotlin, and scalable software architecture.',
-  sameAs: [
-    'https://github.com/HellBus1',
-    'https://www.linkedin.com/in/syubban-fakhriya/',
-    'https://medium.com/@fakrii',
-    'https://instagram.com/mattr.most'
-  ],
+  sameAs: [GITHUB_URL, LINKEDIN_URL, MEDIUM_URL, INSTAGRAM_URL],
   knowsAbout: [
     'Java',
     'Spring Boot',

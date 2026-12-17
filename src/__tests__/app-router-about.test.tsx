@@ -10,9 +10,26 @@ function renderAtRoute(initialEntries: string[]) {
   return { ...result, router }
 }
 
+const originalClipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+const originalExecCommandDescriptor = Object.getOwnPropertyDescriptor(document, 'execCommand')
+
+function restoreDescriptor(
+  target: object,
+  property: string,
+  descriptor: PropertyDescriptor | undefined
+) {
+  if (descriptor) {
+    Object.defineProperty(target, property, descriptor)
+  } else {
+    delete (target as Record<string, unknown>)[property]
+  }
+}
+
 describe('App-Router About seam', () => {
   afterEach(() => {
     vi.restoreAllMocks()
+    restoreDescriptor(navigator, 'clipboard', originalClipboardDescriptor)
+    restoreDescriptor(document, 'execCommand', originalExecCommandDescriptor)
   })
 
   it('renders grounded PT. SMBC Indonesia Experience, omits broken /resume.pdf, and links canonical LinkedIn', () => {
