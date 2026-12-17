@@ -5,7 +5,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   useSEO()
 
   return (
-    <main>
+    <main className='w-full flex-1'>
       <ScrollToTop />
       {children}
     </main>

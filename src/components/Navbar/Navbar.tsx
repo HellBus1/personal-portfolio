@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { RouteName } from '@/constants/RouteName'
 import { Link, useLocation } from 'react-router-dom'
 import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher'
-import { IoMenu, IoClose } from 'react-icons/io5'
-import { HiOutlineSparkles } from 'react-icons/hi2'
+import { IoMenu, IoClose, IoMailOutline } from 'react-icons/io5'
 
 interface NavItem {
   name: string
@@ -16,6 +15,13 @@ const NAV_ITEMS: NavItem[] = [
   { name: 'Articles', path: RouteName.ARTICLES },
   { name: 'About', path: RouteName.ABOUT }
 ]
+
+function isNavItemActive(pathname: string, itemPath: string): boolean {
+  if (itemPath === RouteName.HOME) {
+    return pathname === RouteName.HOME
+  }
+  return pathname === itemPath || pathname.startsWith(`${itemPath}/`)
+}
 
 const Navbar = () => {
   const { pathname } = useLocation()
@@ -63,27 +69,31 @@ const Navbar = () => {
           <div className='flex items-center gap-3'>
             <Link
               to={RouteName.HOME}
-              className='font-display text-2xl font-bold text-neutral-content tracking-tight hover:text-primary transition-colors flex items-center gap-1.5'
+              className='font-display text-2xl font-bold text-neutral-content tracking-tight hover:text-primary transition-colors flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md'
             >
               <span>Syubban</span>
               <span className='inline-block w-1.5 h-1.5 rounded-full bg-primary mb-1' />
             </Link>
-            <div className='h-4 w-px bg-base-content/15 mx-1 hidden sm:block' />
+            <div className='h-4 w-px bg-base-content/20 mx-1 hidden sm:block' />
             <ThemeSwitcher />
           </div>
 
           {/* Center: Desktop Navigation Links */}
-          <nav className='hidden md:flex items-center gap-1 bg-base-200/60 p-1 rounded-full border border-base-content/10'>
+          <nav
+            aria-label='Primary navigation'
+            className='hidden md:flex items-center gap-1 bg-base-200/70 p-1 rounded-full border border-base-content/15'
+          >
             {NAV_ITEMS.map((item) => {
-              const isActive = pathname === item.path
+              const isActive = isNavItemActive(pathname, item.path)
               return (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-150 ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     isActive
                       ? 'bg-primary text-primary-content shadow-sm shadow-primary/25 font-semibold'
-                      : 'text-neutral-content/80 hover:text-neutral-content hover:bg-base-content/5'
+                      : 'text-neutral-content/90 hover:text-neutral-content hover:bg-base-content/10'
                   }`}
                 >
                   {item.name}
@@ -96,10 +106,10 @@ const Navbar = () => {
           <div className='hidden md:flex items-center gap-3'>
             <a
               href='mailto:hello@mattrmost.com'
-              className='inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-primary-content text-xs font-semibold transition-all duration-150'
-              aria-label='Contact Syubban'
+              className='inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/30 hover:bg-primary hover:text-primary-content text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+              aria-label='Contact Syubban via email'
             >
-              <HiOutlineSparkles size={14} />
+              <IoMailOutline size={14} aria-hidden='true' />
               <span>Get in Touch</span>
             </a>
           </div>
@@ -107,30 +117,39 @@ const Navbar = () => {
           {/* Mobile Menu Button */}
           <div className='flex items-center md:hidden'>
             <button
+              type='button'
               onClick={() => setMenuOpen(!menuOpen)}
-              className='flex items-center justify-center w-9 h-9 rounded-lg border border-base-content/10 bg-base-200/50 text-neutral-content hover:text-primary transition-colors'
+              className='flex items-center justify-center w-9 h-9 rounded-lg border border-base-content/15 bg-base-200/60 text-neutral-content hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
               aria-label='Toggle navigation menu'
               aria-expanded={menuOpen}
             >
-              {menuOpen ? <IoClose size={20} /> : <IoMenu size={20} />}
+              {menuOpen ? (
+                <IoClose size={20} aria-hidden='true' />
+              ) : (
+                <IoMenu size={20} aria-hidden='true' />
+              )}
             </button>
           </div>
         </div>
 
         {/* Mobile Dropdown Menu */}
         {menuOpen && (
-          <div className='md:hidden px-6 pb-6 pt-2 bg-base-100/95 border-b border-base-content/10 backdrop-blur-lg animate-fade-in'>
+          <nav
+            aria-label='Mobile navigation'
+            className='md:hidden px-6 pb-6 pt-2 bg-base-100/95 border-b border-base-content/15 backdrop-blur-lg animate-fade-in'
+          >
             <div className='flex flex-col gap-1.5'>
               {NAV_ITEMS.map((item) => {
-                const isActive = pathname === item.path
+                const isActive = isNavItemActive(pathname, item.path)
                 return (
                   <Link
                     key={item.path}
                     to={item.path}
+                    aria-current={isActive ? 'page' : undefined}
                     className={`flex items-center justify-between px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-primary text-primary-content font-semibold'
-                        : 'text-neutral-content/80 hover:bg-base-200'
+                        : 'text-neutral-content/90 hover:bg-base-200'
                     }`}
                   >
                     <span>{item.name}</span>
@@ -138,17 +157,17 @@ const Navbar = () => {
                   </Link>
                 )
               })}
-              <div className='pt-2 mt-1 border-t border-base-content/10'>
+              <div className='pt-2 mt-1 border-t border-base-content/15'>
                 <a
                   href='mailto:hello@mattrmost.com'
                   className='flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary text-primary-content text-sm font-semibold'
                 >
-                  <HiOutlineSparkles size={16} />
+                  <IoMailOutline size={16} aria-hidden='true' />
                   <span>Get in Touch</span>
                 </a>
               </div>
             </div>
-          </div>
+          </nav>
         )}
       </div>
     </header>

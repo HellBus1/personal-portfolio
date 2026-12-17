@@ -37,7 +37,7 @@ export const personSchema = {
     'Full-Stack Developer and Content Writer specialized in Java, Spring Boot, React, TypeScript, Kotlin, and scalable software architecture.',
   sameAs: [
     'https://github.com/HellBus1',
-    'https://linkedin.com/in/syubban',
+    'https://www.linkedin.com/in/syubban-fakhriya/',
     'https://medium.com/@fakrii',
     'https://instagram.com/mattr.most'
   ],

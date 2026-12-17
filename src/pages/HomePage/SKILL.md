@@ -6,7 +6,7 @@ description: Layout rules, hero architecture, editorial display typography, and 
 # HomePage Design Guidelines
 
 ## 1. Section Sequence
-1. **OverviewSection (Hero)** — Identity, headline in Instrument Serif, value proposition, metric highlights, action buttons, circular avatar.
+1. **OverviewSection (Hero)** — Identity, editorial headline in `Plus Jakarta Sans` (`.font-display`), value proposition, action buttons, and portrait.
 2. **ProjectSection** — Top 3 featured projects rendered with shared `ProjectItem`.
 3. **ArticleSection** — Top 3 featured articles rendered with shared `ArticleItem`.
 

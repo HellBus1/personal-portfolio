@@ -21,8 +21,10 @@
   },
   "lint-staged": {
     "{src/**/*.{ts,tsx,css},scripts/**/*.js,tests/**/*.mjs}": [
-      "npm run format",
-      "npm run lint"
+      "prettier --write --config ./.prettierrc.json"
+    ],
+    "{src/**/*.{ts,tsx},scripts/**/*.js,tests/**/*.mjs}": [
+      "eslint --report-unused-disable-directives --max-warnings 0"
     ]
   },
   "pre-commit": "lint-staged",
@@ -48,7 +50,6 @@
     "@typescript-eslint/parser": "^8.69.0",
     "@vitejs/plugin-react-swc": "^4.3.3",
     "autoprefixer": "^10.4.19",
-    "daisyui": "^4.12.10",
     "eslint": "^10.10.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.6",
