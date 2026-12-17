@@ -1,6 +1,6 @@
 ---
 name: shared-components-guideline
-description: Standards and conventions for reusable UI components (Navbar, Footer, ThemeSwitcher, RootLayout, FilterSelect).
+description: Standards and conventions for reusable UI components (Navbar, Footer, ThemeSwitcher, RootLayout, FilterSelect, CopyEmailButton).
 ---
 
 # Shared Components Guideline
@@ -31,3 +31,7 @@ Each shared component lives in its own folder under `src/components/ComponentNam
 ## 5. FilterSelect Rules
 - Reuse `@/components/FilterSelect/FilterSelect` for archive filter dropdowns (`/projects`, `/articles`).
 - Always wire an explicit `<label htmlFor={id} className="sr-only">` and decorative `aria-hidden="true"` leading/chevron icons alongside `focus-visible:ring-2 focus-visible:ring-primary`.
+
+## 6. CopyEmailButton Rules
+- Reuse `@/components/CopyEmailButton/CopyEmailButton` for one-click email copying (`hello@mattrmost.com`).
+- Keep the `role="status"` live region outside `<button>`, never disable the button during feedback, provide Async Clipboard + fallback handling, and announce both success and failure states cleanly.

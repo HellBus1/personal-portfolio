@@ -330,6 +330,64 @@ describe('Build-output SSG seam (dist/)', () => {
     )
   })
 
+  it('pre-renders /about with grounded Experience, direct contact channels, canonical LinkedIn, and no broken /resume.pdf or mailto form', () => {
+    const aboutHtml = readRouteHtml('/about')
+
+    // No broken /resume.pdf link and no mailto-hack form
+    assert.ok(!aboutHtml.includes('/resume.pdf'), '/about must not link to missing /resume.pdf')
+    assert.doesNotMatch(aboutHtml, /<form\b/i, '/about must not render a mailto-hack <form>')
+
+    // Grounded Experience and updated 3+ years SEO description
+    assert.ok(aboutHtml.includes('PT. SMBC Indonesia'), '/about missing PT. SMBC Indonesia')
+    assert.match(aboutHtml, /2023\s*(?:–|&ndash;|-)\s*Present/i, '/about missing 2023 – Present')
+    assert.ok(aboutHtml.includes('3+ years'), '/about missing 3+ years experience')
+    const aboutDescription = extractMeta(aboutHtml, 'name', 'description')
+    assert.ok(
+      aboutDescription && aboutDescription.includes('3+ years'),
+      '/about meta description should reflect 3+ years of experience'
+    )
+
+    // Canonical LinkedIn, direct email, and GitHub links (never stale /in/syubban)
+    assert.match(
+      aboutHtml,
+      /<a\b[^>]*\bhref="https:\/\/www\.linkedin\.com\/in\/syubban-fakhriya\/"/i,
+      '/about missing canonical LinkedIn link'
+    )
+    assert.doesNotMatch(
+      aboutHtml,
+      /href="https:\/\/linkedin\.com\/in\/syubban"/i,
+      '/about must not use stale linkedin.com/in/syubban URL'
+    )
+    assert.match(
+      aboutHtml,
+      /<a\b[^>]*\bhref="mailto:hello@mattrmost\.com"/i,
+      '/about missing direct mailto:hello@mattrmost.com link'
+    )
+    assert.match(
+      aboutHtml,
+      /<a\b[^>]*\bhref="https:\/\/github\.com\/HellBus1"/i,
+      '/about missing direct GitHub link'
+    )
+
+    // Anti-slop and semantic color hygiene
+    assert.ok(
+      !aboutHtml.includes('#0a66c2') && !aboutHtml.includes('#e1306c'),
+      '/about must not use hardcoded social hex colors'
+    )
+    assert.ok(
+      !aboutHtml.includes('scale-105'),
+      '/about should not use hover scale-105 zoom transforms'
+    )
+    assert.ok(
+      !aboutHtml.includes('blur-md'),
+      '/about should not render a blurred gradient avatar halo'
+    )
+    assert.ok(
+      !aboutHtml.includes('Business-First Architecture'),
+      '/about must not contain generic boilerplate principle cards'
+    )
+  })
+
   it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {
     assert.equal(fs.existsSync(distSsrDir), false, 'Temporary dist-ssr directory should be removed')
 
