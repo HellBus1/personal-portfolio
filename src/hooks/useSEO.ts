@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { buildJsonLdGraph, DEFAULT_OG_IMAGE, getRouteSEO, RouteSEO } from '@/data/seoData'
+import { getRouteSEO, resolveRouteHead, RouteSEO } from '@/data/seoData'
 
 function updateMetaTag(attribute: 'name' | 'property', key: string, content: string) {
   if (typeof document === 'undefined') return
@@ -32,18 +32,28 @@ function updateLinkTag(rel: string, href: string) {
   element.setAttribute('href', href)
 }
 
-function updateJsonLd(schemas: Record<string, unknown>[] | undefined) {
+function updateJsonLd(graph: Record<string, unknown> | null) {
   if (typeof document === 'undefined') return
   const existingScripts = document.head.querySelectorAll('script[type="application/ld+json"]')
   existingScripts.forEach((script) => script.remove())
 
-  const graph = buildJsonLdGraph(schemas)
   if (graph) {
     const script = document.createElement('script')
     script.id = 'route-jsonld'
     script.type = 'application/ld+json'
     script.textContent = JSON.stringify(graph)
     document.head.appendChild(script)
+  }
+}
+
+function mergeDefinedSEO(baseSEO: RouteSEO, customSEO?: Partial<RouteSEO>): RouteSEO {
+  if (!customSEO) return baseSEO
+  const definedOverrides = Object.fromEntries(
+    Object.entries(customSEO).filter(([, value]) => value !== undefined)
+  ) as Partial<RouteSEO>
+  return {
+    ...baseSEO,
+    ...definedOverrides
   }
 }
 
@@ -54,50 +64,34 @@ export function useSEO(customSEO?: Partial<RouteSEO>) {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
 
     const baseSEO = getRouteSEO(location.pathname)
-    const seo: RouteSEO = {
-      ...baseSEO,
-      ...customSEO,
-      canonical: customSEO?.canonical || baseSEO.canonical
-    }
-    const ogImage = seo.ogImage || DEFAULT_OG_IMAGE
+    const mergedSEO = mergeDefinedSEO(baseSEO, customSEO)
     const hasRefParam = new URLSearchParams(location.search).has('ref')
+    const head = resolveRouteHead(mergedSEO, { hasRefParam })
 
-    // Title
-    document.title = seo.title
+    document.title = head.title
 
-    // Standard meta tags
-    updateMetaTag('name', 'description', seo.description)
-    if (seo.keywords && seo.keywords.length > 0) {
-      updateMetaTag('name', 'keywords', seo.keywords.join(', '))
+    updateMetaTag('name', 'description', head.description)
+    if (head.keywords.length > 0) {
+      updateMetaTag('name', 'keywords', head.keywords.join(', '))
     } else {
       removeMetaTag('name', 'keywords')
     }
-    updateMetaTag('name', 'author', 'Syubban Fakhriya')
+    updateMetaTag('name', 'author', head.author)
+    updateMetaTag('name', 'robots', head.robots)
 
-    // Canonical link
-    updateLinkTag('canonical', seo.canonical)
+    updateLinkTag('canonical', head.canonical)
 
-    // OpenGraph
-    updateMetaTag('property', 'og:title', seo.title)
-    updateMetaTag('property', 'og:description', seo.description)
-    updateMetaTag('property', 'og:url', seo.canonical)
-    updateMetaTag('property', 'og:type', seo.ogType || 'website')
-    updateMetaTag('property', 'og:image', ogImage)
+    updateMetaTag('property', 'og:title', head.title)
+    updateMetaTag('property', 'og:description', head.description)
+    updateMetaTag('property', 'og:url', head.canonical)
+    updateMetaTag('property', 'og:type', head.ogType)
+    updateMetaTag('property', 'og:image', head.ogImage)
 
-    // Twitter
     updateMetaTag('name', 'twitter:card', 'summary_large_image')
-    updateMetaTag('name', 'twitter:title', seo.title)
-    updateMetaTag('name', 'twitter:description', seo.description)
-    updateMetaTag('name', 'twitter:image', ogImage)
+    updateMetaTag('name', 'twitter:title', head.title)
+    updateMetaTag('name', 'twitter:description', head.description)
+    updateMetaTag('name', 'twitter:image', head.ogImage)
 
-    // Robots
-    if (seo.noindex || hasRefParam) {
-      updateMetaTag('name', 'robots', 'noindex, follow')
-    } else {
-      updateMetaTag('name', 'robots', 'index, follow')
-    }
-
-    // Structured data
-    updateJsonLd(seo.schema)
+    updateJsonLd(head.jsonLdGraph)
   }, [location.pathname, location.search, customSEO])
 }

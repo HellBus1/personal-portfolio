@@ -3,10 +3,10 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { routes } from './routes'
 
 export {
-  buildJsonLdGraph,
-  DEFAULT_OG_IMAGE,
+  getNotFoundSEO,
   getPrerenderRoutes,
   getSitemapRoutes,
+  resolveRouteHead,
   SITE_URL
 } from './data/seoData'
 

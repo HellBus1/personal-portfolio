@@ -1,4 +1,5 @@
-import { render, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { routes } from '@/routes'
@@ -56,14 +57,21 @@ describe('App-Router SEO seam', () => {
     })
   })
 
-  it('normalizes trailing slashes in canonical and og:url without drift', async () => {
-    renderAtRoute(['/projects/'])
+  it('normalizes single and repeated trailing slashes in canonical and og:url without drift', async () => {
+    const { router } = renderAtRoute(['/projects/'])
 
     await waitFor(() => {
       const canonical = document.head.querySelector('link[rel="canonical"]')
       const ogUrl = document.head.querySelector('meta[property="og:url"]')
       expect(canonical?.getAttribute('href')).toBe('https://mattrmost.com/projects')
       expect(ogUrl?.getAttribute('content')).toBe('https://mattrmost.com/projects')
+    })
+
+    await router.navigate('/about//')
+
+    await waitFor(() => {
+      const canonical = document.head.querySelector('link[rel="canonical"]')
+      expect(canonical?.getAttribute('href')).toBe('https://mattrmost.com/about')
     })
   })
 
@@ -92,6 +100,7 @@ describe('App-Router SEO seam', () => {
       expect(
         document.head.querySelector('meta[name="twitter:image"]')?.getAttribute('content')
       ).toBe('https://mattrmost.com/avatar.jpg')
+      expect(document.head.querySelector('meta[name="keywords"]')).toBeNull()
       expect(getJsonLdScripts()).toHaveLength(0)
     })
 
@@ -113,15 +122,29 @@ describe('App-Router SEO seam', () => {
     })
   })
 
-  it('renders unknown 404 routes with a dedicated title, noindex follow, and no homepage JSON-LD', async () => {
+  it('renders unknown 404 routes with a dedicated title, noindex follow, and recovers interactively to Home', async () => {
+    const user = userEvent.setup()
     renderAtRoute(['/this-route-does-not-exist'])
 
     await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1, name: /page not found/i })).toBeInTheDocument()
       expect(document.title).toContain('Page Not Found')
       expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
         'noindex, follow'
       )
       expect(getJsonLdScripts()).toHaveLength(0)
+    })
+
+    await user.click(screen.getByRole('link', { name: /return to homepage/i }))
+
+    await waitFor(() => {
+      expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+        'https://mattrmost.com/'
+      )
+      expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+        'index, follow'
+      )
+      expect(getJsonLdScripts()).toHaveLength(1)
     })
   })
 })

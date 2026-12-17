@@ -439,17 +439,41 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   }
 }
 
+export interface ResolvedRouteHead {
+  title: string
+  description: string
+  author: string
+  canonical: string
+  ogImage: string
+  ogType: 'website' | 'article' | 'profile'
+  keywords: string[]
+  robots: 'index, follow' | 'noindex, follow'
+  jsonLdGraph: Record<string, unknown> | null
+}
+
 function stripContext(node: Record<string, unknown>): Record<string, unknown> {
   const rest = { ...node }
   delete rest['@context']
   return rest
 }
 
+export function normalizePath(path: string): string {
+  const trimmed = path.trim()
+  if (!trimmed || trimmed === '/') return '/'
+  const withLeadingSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+  return withLeadingSlash.replace(/\/+$/, '') || '/'
+}
+
+function normalizeCanonicalUrl(url: string): string {
+  if (url === `${SITE_URL}/` || url === SITE_URL) return `${SITE_URL}/`
+  return url.replace(/\/+$/, '')
+}
+
 function referencesPersonId(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false
   if (Array.isArray(value)) return value.some(referencesPersonId)
   const record = value as Record<string, unknown>
-  if (record['@id'] === PERSON_ID && Object.keys(record).length === 1) {
+  if (record['@id'] === PERSON_ID) {
     return true
   }
   return Object.values(record).some(referencesPersonId)
@@ -464,12 +488,35 @@ export function buildJsonLdGraph(
   const hasPersonNode = nodes.some(
     (node) => node['@id'] === PERSON_ID && node['@type'] === 'Person'
   )
-  const needsPersonNode = !hasPersonNode && nodes.some(referencesPersonId)
+  const needsPersonNode =
+    !hasPersonNode &&
+    nodes.some((node) => {
+      if (node['@id'] === PERSON_ID) return false
+      return referencesPersonId(node)
+    })
   const graph = needsPersonNode ? [stripContext(personSchema), ...nodes] : nodes
 
   return {
     '@context': 'https://schema.org',
     '@graph': graph
+  }
+}
+
+export function resolveRouteHead(
+  seo: RouteSEO,
+  options?: { hasRefParam?: boolean }
+): ResolvedRouteHead {
+  const hasRefParam = Boolean(options?.hasRefParam)
+  return {
+    title: seo.title,
+    description: seo.description,
+    author: SITE_AUTHOR,
+    canonical: normalizeCanonicalUrl(seo.canonical),
+    ogImage: seo.ogImage || DEFAULT_OG_IMAGE,
+    ogType: seo.ogType || 'website',
+    keywords: seo.keywords ? [...seo.keywords] : [],
+    robots: seo.noindex || hasRefParam ? 'noindex, follow' : 'index, follow',
+    jsonLdGraph: buildJsonLdGraph(seo.schema)
   }
 }
 
@@ -481,19 +528,8 @@ export function getSitemapRoutes(): RouteSEO[] {
   return Object.values(routeSeoRegistry).filter((route) => !route.noindex && Boolean(route.sitemap))
 }
 
-export function getRouteSEO(path: string): RouteSEO {
-  // Exact match
-  if (routeSeoRegistry[path]) {
-    return routeSeoRegistry[path]
-  }
-
-  // Trailing slash normalization
-  const normalizedPath = path.endsWith('/') && path.length > 1 ? path.slice(0, -1) : path
-  if (routeSeoRegistry[normalizedPath]) {
-    return routeSeoRegistry[normalizedPath]
-  }
-
-  // Unknown routes (404): never index as duplicate homepage
+export function getNotFoundSEO(path = '/404'): RouteSEO {
+  const normalizedPath = normalizePath(path)
   return {
     path: normalizedPath,
     title: 'Page Not Found — Syubban Fakhriya',
@@ -503,4 +539,13 @@ export function getRouteSEO(path: string): RouteSEO {
     ogType: 'website',
     noindex: true
   }
+}
+
+export function getRouteSEO(path: string): RouteSEO {
+  const normalizedPath = normalizePath(path)
+  if (routeSeoRegistry[normalizedPath]) {
+    return routeSeoRegistry[normalizedPath]
+  }
+
+  return getNotFoundSEO(normalizedPath)
 }
