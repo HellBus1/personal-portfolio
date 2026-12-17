@@ -114,11 +114,19 @@ async function prerender() {
 
   const serverEntryPath = path.resolve(distSsrDir, 'entry-server.js')
   if (!fs.existsSync(serverEntryPath)) {
-    throw new Error(`SSR server bundle not found at ${serverEntryPath}. Run "vite build --ssr" first.`)
+    throw new Error(
+      `SSR server bundle not found at ${serverEntryPath}. Run "vite build --ssr" first.`
+    )
   }
 
-  const { render, SITE_URL, getPrerenderRoutes, getSitemapRoutes, getNotFoundSEO, resolveRouteHead } =
-    await import(serverEntryPath)
+  const {
+    render,
+    SITE_URL,
+    getPrerenderRoutes,
+    getSitemapRoutes,
+    getNotFoundSEO,
+    resolveRouteHead
+  } = await import(serverEntryPath)
 
   const routes = getPrerenderRoutes()
   const sitemapRoutes = getSitemapRoutes()

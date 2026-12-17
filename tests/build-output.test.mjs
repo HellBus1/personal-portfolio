@@ -212,9 +212,7 @@ describe('Build-output SSG seam (dist/)', () => {
     for (const filePath of htmlFiles) {
       const html = fs.readFileSync(filePath, 'utf-8')
       const jsRefs = [...html.matchAll(/<script[^>]*\bsrc=["'](\/assets\/[^"']+)["'][^>]*>/gi)]
-      const cssRefs = [
-        ...html.matchAll(/<link[^>]*\bhref=["'](\/assets\/[^"']+\.css)["'][^>]*>/gi)
-      ]
+      const cssRefs = [...html.matchAll(/<link[^>]*\bhref=["'](\/assets\/[^"']+\.css)["'][^>]*>/gi)]
       const assetRefs = [...jsRefs, ...cssRefs].map((m) => m[1])
       assert.ok(assetRefs.length >= 2, `Expected built JS and CSS references in ${filePath}`)
 

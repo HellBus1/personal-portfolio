@@ -14,16 +14,14 @@
     "test:build": "node --test tests/build-output.test.mjs",
     "test": "npm run test:app && npm run test:build",
     "preview": "vite preview",
-    "format": "prettier --write 'src/**/*.{ts,tsx,css}' --config ./.prettierrc.json",
+    "format": "prettier --write 'src/**/*.{ts,tsx,css}' 'scripts/**/*.js' 'tests/**/*.mjs' --config ./.prettierrc.json",
     "lint:fix": "eslint --fix 'src/**/*.{ts,tsx}'",
     "prepare": "husky && husky install",
     "lint-staged": "lint-staged"
   },
   "lint-staged": {
-    "src/**/*.{ts,tsx,css}": [
-      "npm run format"
-    ],
-    "src/**/*.{ts,tsx}": [
+    "{src/**/*.{ts,tsx,css},scripts/**/*.js,tests/**/*.mjs}": [
+      "npm run format",
       "npm run lint"
     ]
   },
