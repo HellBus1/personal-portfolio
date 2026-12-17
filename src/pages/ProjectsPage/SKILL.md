@@ -13,7 +13,7 @@ description: Standards for Flagship Projects, lightweight Projects, semantic car
 
 ## 2. Archive Hierarchy & Filter Bar
 - When unfiltered, display **Flagship Case Studies** first in a 3-column grid, followed by a visually separated **More Shipped Work** section for lightweight **Projects**.
-- Filter bar uses 4 responsive controls: Text Search, Tech Stack `<select>`, Platform `<select>`, and Year `<select>`, each with an accessible `<label>`, visible right-aligned chevron icon (`pointer-events-none`), and memoized facet derivation.
+- Filter bar uses 4 responsive controls: Text Search plus Tech Stack, Platform, and Year dropdowns via shared `@/components/FilterSelect/FilterSelect` (accessible `<label>`, visible right-aligned chevron icon, and memoized facet derivation).
 - Below controls: show exact matching project count and a `type="button"` `"Reset filters"` action when active filters exist.
 
 ## 3. Data Schema

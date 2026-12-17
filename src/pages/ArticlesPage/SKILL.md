@@ -28,7 +28,5 @@ description: Standards for curated Articles, editorial row layout, verified date
   - `category`: string (e.g. `"Software Engineering"`, `"Mobile Engineering"`)
   - `tags`: string[]
   - `readTime`: e.g. `"10 min read"`
-  - `year`: string
   - `publishedAt`: verified ISO calendar date (`YYYY-MM-DD`) formatted UTC-safely via `formatArticleDate`
   - `featured`: boolean
-  - `author`: string

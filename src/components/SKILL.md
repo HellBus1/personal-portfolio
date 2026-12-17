@@ -1,6 +1,6 @@
 ---
 name: shared-components-guideline
-description: Standards and conventions for reusable UI components (Navbar, Footer, ThemeSwitcher, RootLayout).
+description: Standards and conventions for reusable UI components (Navbar, Footer, ThemeSwitcher, RootLayout, FilterSelect).
 ---
 
 # Shared Components Guideline

@@ -7,9 +7,7 @@ export interface Article {
   tags: string[]
   category: string
   readTime: string
-  year: string
   featured: boolean
-  author: string
   /** ISO calendar date (YYYY-MM-DD) verified against Medium */
   publishedAt: string
 }
@@ -27,7 +25,15 @@ export function formatArticleDate(isoDate: string): string {
   const year = Number(match[1])
   const month = Number(match[2])
   const day = Number(match[3])
-  return ARTICLE_DATE_FORMATTER.format(new Date(Date.UTC(year, month - 1, day)))
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return isoDate
+  }
+  return ARTICLE_DATE_FORMATTER.format(date)
 }
 
 export function sortArticlesByDateDesc(articles: readonly Article[]): Article[] {

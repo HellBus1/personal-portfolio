@@ -261,33 +261,52 @@ describe('Build-output SSG seam (dist/)', () => {
     const articlesHtml = readRouteHtml('/articles')
     const homeHtml = readRouteHtml('/')
 
-    const expectedArticleLinks = [
-      'https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c',
-      'https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08',
-      'https://fakrii.medium.com/react-native-vs-flutter-which-framework-reigns-supreme-in-multiplatform-mobile-development-8de6ec12cf60'
+    const expectedArticles = [
+      {
+        title: 'Transactional: What Happens When the Process Fails?',
+        url: 'https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c',
+        iso: '2025-06-30',
+        label: 'Jun 30, 2025'
+      },
+      {
+        title:
+          'Choosing a Garbage Collector in Spring Boot Effectively for Maximum Performance to Prevent Downtime',
+        url: 'https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08',
+        iso: '2025-01-12',
+        label: 'Jan 12, 2025'
+      },
+      {
+        title:
+          'React Native vs Flutter: Which Framework Reigns Supreme in Multiplatform Mobile Development?',
+        url: 'https://fakrii.medium.com/react-native-vs-flutter-which-framework-reigns-supreme-in-multiplatform-mobile-development-8de6ec12cf60',
+        iso: '2023-04-27',
+        label: 'Apr 27, 2023'
+      }
     ]
 
-    for (const url of expectedArticleLinks) {
+    for (const { title, url, iso, label } of expectedArticles) {
       const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
       const safeExternalLinkPattern = new RegExp(
         `<a\\b(?=[^>]*\\bhref="${escaped}")(?=[^>]*\\brel="noopener noreferrer")(?=[^>]*\\btarget="_blank")[^>]*>`,
         'i'
       )
-      assert.match(articlesHtml, safeExternalLinkPattern, `/articles missing safe <a> for ${url}`)
-      assert.match(homeHtml, safeExternalLinkPattern, `/ missing safe <a> for ${url}`)
-    }
-
-    // Verified publication dates (no placeholder identical timestamps)
-    for (const [iso, label] of [
-      ['2025-06-30', 'Jun 30, 2025'],
-      ['2025-01-12', 'Jan 12, 2025'],
-      ['2023-04-27', 'Apr 27, 2023']
-    ]) {
-      assert.match(
-        articlesHtml,
-        new RegExp(`<time\\b[^>]*\\bdatetime="${iso}"[^>]*>${label}<\\/time>`, 'i'),
-        `/articles missing verified publication date ${iso} (${label})`
+      const timePattern = new RegExp(
+        `<time\\b[^>]*\\bdatetime="${iso}"[^>]*>${label}<\\/time>`,
+        'i'
       )
+
+      for (const [route, html] of [
+        ['/articles', articlesHtml],
+        ['/', homeHtml]
+      ]) {
+        assert.ok(html.includes(title), `${route} missing Article title "${title}"`)
+        assert.match(html, safeExternalLinkPattern, `${route} missing safe <a> for ${url}`)
+        assert.match(
+          html,
+          timePattern,
+          `${route} missing verified publication date ${iso} (${label})`
+        )
+      }
     }
 
     // Dated 2023 ChatGPT post and stale AI-workflow copy removed

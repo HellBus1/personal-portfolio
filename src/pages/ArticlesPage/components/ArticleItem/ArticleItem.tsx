@@ -32,7 +32,7 @@ const ArticleItem = ({ article }: ArticleItemProps) => {
               href={article.path}
               target='_blank'
               rel='noopener noreferrer'
-              className='after:absolute after:inset-0 group-hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100 rounded'
+              className='inline-block after:absolute after:inset-0 group-hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100 rounded'
             >
               {article.title}
               <span className='sr-only'> (opens on Medium in a new tab)</span>
@@ -47,7 +47,7 @@ const ArticleItem = ({ article }: ArticleItemProps) => {
 
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <div className='flex flex-wrap items-center gap-2'>
-              {article.tags.slice(0, 4).map((tag) => (
+              {article.tags.map((tag) => (
                 <span
                   key={tag}
                   className='text-[11px] font-mono text-base-content/85 px-2 py-0.5 rounded bg-base-200 border border-base-content/15'

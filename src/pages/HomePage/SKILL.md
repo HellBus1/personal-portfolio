@@ -7,8 +7,8 @@ description: Layout rules, hero architecture, editorial display typography, and 
 
 ## 1. Section Sequence
 1. **OverviewSection (Hero)** — Identity, editorial headline in `Plus Jakarta Sans` (`.font-display`), value proposition, action buttons, and portrait.
-2. **ProjectSection** — Top 3 featured projects rendered with shared `ProjectItem`.
-3. **ArticleSection** — Top 3 featured articles rendered with shared `ArticleItem`.
+2. **ProjectSection** — Three **Flagship Projects** rendered with shared `ProjectItem`.
+3. **ArticleSection** — Three curated **Articles** (`getFeaturedArticles`) rendered in a ruled editorial `<ol>` with shared `ArticleItem` and a semantic `<Link>` CTA to `/articles`.
 
 ## 2. Hero Layout Rules
 - **Desktop (lg+)**: 2-column asymmetrical layout. Left column holds the text narrative (left-aligned) and actions; right column holds the circular avatar.

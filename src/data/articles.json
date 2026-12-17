@@ -8,9 +8,7 @@
     "tags": ["spring boot", "java", "jpa", "database", "transactions"],
     "category": "Software Engineering",
     "readTime": "10 min read",
-    "year": "2025",
     "featured": true,
-    "author": "Syubban Fakhriya",
     "publishedAt": "2025-06-30"
   },
   {
@@ -22,9 +20,7 @@
     "tags": ["spring boot", "java", "monitoring", "garbage collector", "microservices"],
     "category": "Software Engineering",
     "readTime": "13 min read",
-    "year": "2025",
     "featured": true,
-    "author": "Syubban Fakhriya",
     "publishedAt": "2025-01-12"
   },
   {
@@ -36,9 +32,7 @@
     "tags": ["flutter", "react native", "mobile", "dart", "javascript"],
     "category": "Mobile Engineering",
     "readTime": "8 min read",
-    "year": "2023",
     "featured": true,
-    "author": "Syubban Fakhriya",
     "publishedAt": "2023-04-27"
   }
 ]
