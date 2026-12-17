@@ -132,7 +132,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     path: '/projects/ventnote',
     title: 'VentNote: Privacy-Focused Offline Android Note App — Syubban Fakhriya',
     description:
-      'VentNote is a native Android application built with Kotlin, Room Database, and MVVM architecture. Privacy-first, offline, ad-free note-taking with 5,000+ Play Store downloads.',
+      'VentNote is an offline-first Android app built with Kotlin, Jetpack Compose, Material 3, Clean Architecture, and Room SQLite (~2.95 MB release APK, 5,000+ Play Store downloads).',
     canonical: `${SITE_URL}/projects/ventnote`,
     ogImage: `${SITE_URL}/data/assets/projects/ventnote_banner.jpg`,
     ogType: 'article',
@@ -141,8 +141,10 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
       'VentNote',
       'Android App',
       'Kotlin',
+      'Jetpack Compose',
+      'Material 3',
+      'Clean Architecture',
       'Room Database',
-      'MVVM',
       'Note Taking App',
       'Google Play Store'
     ],
@@ -227,19 +229,20 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/projects/spring-boot-exploration': {
     path: '/projects/spring-boot-exploration',
-    title: 'Spring Boot Exploration: Software Engineering Standards — Syubban Fakhriya',
+    title: 'Spring Boot Exploration: Transactions & JVM GC Lab — Syubban Fakhriya',
     description:
-      'A dedicated repository exploring enterprise standards, clean architecture, transactions, and microservice performance in Spring Boot and Java.',
+      'A modular Java 21 and Spring Boot 3.4 laboratory isolating @Transactional rollback and locking failure modes alongside containerized JVM garbage collector benchmarks.',
     canonical: `${SITE_URL}/projects/spring-boot-exploration`,
     ogImage: `${SITE_URL}/data/assets/projects/springboot_exploration.jpg`,
     ogType: 'article',
     sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
       'Spring Boot',
-      'Java',
-      'Enterprise Architecture',
-      'Microservices',
-      'Spring Security',
+      'Java 21',
+      'Spring Transactional',
+      'JVM Garbage Collection',
+      'PostgreSQL',
+      'Prometheus',
       'JPA'
     ],
     schema: [

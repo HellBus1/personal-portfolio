@@ -170,11 +170,11 @@
   }
 
   .prose h2 {
-    @apply text-2xl font-bold font-display text-neutral-content mt-8 mb-3 border-b border-base-content/15 pb-2;
+    @apply text-2xl font-bold font-display text-neutral-content mt-10 mb-3 border-b border-base-content/15 pb-2 scroll-mt-24;
   }
 
   .prose h3 {
-    @apply text-xl font-semibold text-neutral-content mt-6 mb-2;
+    @apply text-xl font-semibold text-neutral-content mt-7 mb-2 scroll-mt-24;
   }
 
   .prose h4 {
@@ -204,11 +204,42 @@
   }
 
   .prose pre {
-    @apply bg-base-200 border border-base-content/15 p-4 rounded-xl overflow-x-auto mb-4 font-mono text-sm;
+    @apply bg-base-200 border border-base-content/15 p-4 rounded-xl overflow-x-auto my-5 font-mono text-xs sm:text-sm leading-relaxed;
   }
 
   .prose pre code {
     @apply bg-transparent p-0 border-none text-neutral-content;
+  }
+
+  /* Semantic WCAG AA syntax highlighting tokens for rehype-highlight code blocks */
+  .prose .hljs-keyword,
+  .prose .hljs-selector-tag,
+  .prose .hljs-meta {
+    @apply text-accent font-medium;
+  }
+
+  .prose .hljs-title,
+  .prose .hljs-title\.function_,
+  .prose .hljs-title\.class_,
+  .prose .hljs-type {
+    @apply text-secondary font-medium;
+  }
+
+  .prose .hljs-string,
+  .prose .hljs-attr,
+  .prose .hljs-attribute {
+    @apply text-primary;
+  }
+
+  .prose .hljs-number,
+  .prose .hljs-literal,
+  .prose .hljs-built_in {
+    @apply text-warning;
+  }
+
+  .prose .hljs-comment,
+  .prose .hljs-quote {
+    @apply text-base-content/75 italic;
   }
 
   .prose blockquote {
@@ -228,15 +259,19 @@
   }
 
   .prose table {
-    @apply w-full my-6 text-sm border-collapse rounded-lg overflow-hidden border border-base-content/15;
+    @apply w-full text-sm border-collapse;
   }
 
   .prose th {
-    @apply font-semibold text-left p-3.5 bg-base-300 text-neutral-content border-b border-base-content/15;
+    @apply font-semibold text-left p-3.5 bg-base-300 text-neutral-content border-b border-base-content/15 whitespace-nowrap;
   }
 
   .prose td {
-    @apply p-3.5 bg-base-200 border-b border-base-content/15 text-base-content;
+    @apply p-3.5 bg-base-200 border-b border-base-content/15 text-base-content align-top leading-relaxed;
+  }
+
+  .prose tbody tr:last-child td {
+    @apply border-b-0;
   }
 
   .prose tr:hover td {
