@@ -1,8 +1,9 @@
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useParams, Link, Navigate } from 'react-router-dom'
 import RootLayout from '@/components/RootLayout/RootLayout'
+import NotFoundPage from '@/pages/NotFoundPage/NotFoundPage'
 import { IoArrowBackOutline, IoShareOutline } from 'react-icons/io5'
 import projectsData from '@/data/projects.json'
+import { Project } from '@/model/project'
 import { getStackIcon } from '@/theme'
 
 // Eagerly import all project MDX modules so they are available synchronously during SSR
@@ -11,32 +12,25 @@ const projectModules = import.meta.glob<{ default: React.ComponentType }>(
   { eager: true }
 )
 
+const PROJECTS = projectsData as Project[]
+
 const ProjectDetailPage = () => {
   const { projectId } = useParams<{ projectId: string }>()
-  const navigate = useNavigate()
 
-  const project = projectsData.find((p) => p.id === projectId) || null
+  const candidate = PROJECTS.find((p) => p.id === projectId) || null
 
-  useEffect(() => {
-    if (!project) {
-      navigate('/projects')
-    }
-  }, [project, navigate])
+  if (!candidate) {
+    return <NotFoundPage />
+  }
 
+  if (!candidate.hasCaseStudy) {
+    return <Navigate to='/projects' replace />
+  }
+
+  const project = candidate
   const MDXContent = projectId
     ? projectModules[`../../content/projects/${projectId}.mdx`]?.default || null
     : null
-
-  if (!project) {
-    return (
-      <RootLayout>
-        <div className='w-full max-w-4xl mx-auto px-6 md:px-12 py-32 text-center'>
-          <div className='inline-block w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mb-3' />
-          <p className='text-xs text-base-content/70'>Loading project narrative...</p>
-        </div>
-      </RootLayout>
-    )
-  }
 
   return (
     <RootLayout>
@@ -57,13 +51,13 @@ const ProjectDetailPage = () => {
             </span>
           </nav>
 
-          <button
-            onClick={() => navigate('/projects')}
-            className='inline-flex items-center gap-1.5 text-xs text-base-content/70 hover:text-primary transition-colors font-medium'
+          <Link
+            to='/projects'
+            className='inline-flex items-center gap-1.5 text-xs text-base-content hover:text-primary transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded'
           >
-            <IoArrowBackOutline size={15} />
+            <IoArrowBackOutline size={15} aria-hidden='true' />
             <span>Back to archive</span>
-          </button>
+          </Link>
         </div>
 
         {/* Hero Section */}

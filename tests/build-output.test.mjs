@@ -14,13 +14,13 @@ const INDEXABLE_ROUTES = [
   '/',
   '/projects',
   '/projects/ventnote',
-  '/projects/ventfit',
   '/projects/investcount',
   '/projects/spring-boot-exploration',
-  '/projects/react-tailwind-starter',
   '/articles',
   '/about'
 ]
+
+const RETIRED_PROJECT_ROUTES = ['/projects/ventfit', '/projects/react-tailwind-starter']
 
 const LEGAL_ROUTES = [
   '/ventnote-privacy-policy',
@@ -186,6 +186,16 @@ describe('Build-output SSG seam (dist/)', () => {
       const loc = `${SITE_URL}${route}`
       assert.ok(!urlMatches.includes(loc), `sitemap.xml must exclude Legal Page ${loc}`)
     }
+
+    for (const route of RETIRED_PROJECT_ROUTES) {
+      const loc = `${SITE_URL}${route}`
+      assert.ok(!urlMatches.includes(loc), `sitemap.xml must exclude retired route ${loc}`)
+      assert.equal(
+        fs.existsSync(routeHtmlPath(route)),
+        false,
+        `Retired route ${route} should not be pre-rendered`
+      )
+    }
   })
 
   it('generates robots.txt and _redirects with exact 301 rules and no soft-404 catch-all', () => {
@@ -198,11 +208,53 @@ describe('Build-output SSG seam (dist/)', () => {
       redirects,
       /^\/projects\/springboot-exploration\s+\/projects\/spring-boot-exploration\s+301$/m
     )
-    assert.match(
-      redirects,
-      /^\/projects\/react-template\s+\/projects\/react-tailwind-starter\s+301$/m
-    )
+    assert.match(redirects, /^\/projects\/ventfit\s+\/projects\s+301$/m)
+    assert.match(redirects, /^\/projects\/react-tailwind-starter\s+\/projects\s+301$/m)
+    assert.match(redirects, /^\/projects\/react-template\s+\/projects\s+301$/m)
     assert.doesNotMatch(redirects, /^\/\*\s+\/index\.html\s+200$/m)
+  })
+
+  it('emits crawlable <a> links for Flagship Case Studies and direct external links for lightweight Projects', () => {
+    for (const route of ['/', '/projects']) {
+      const html = readRouteHtml(route)
+      assert.match(html, /<a\b[^>]*\bhref="\/projects\/ventnote"/i, `${route} missing VentNote <a>`)
+      assert.match(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/investcount"/i,
+        `${route} missing InvestCount <a>`
+      )
+      assert.match(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/spring-boot-exploration"/i,
+        `${route} missing Spring Boot Exploration <a>`
+      )
+      assert.doesNotMatch(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/ventfit"/i,
+        `${route} must not link to retired /projects/ventfit`
+      )
+      assert.doesNotMatch(
+        html,
+        /<a\b[^>]*\bhref="\/projects\/react-tailwind-starter"/i,
+        `${route} must not link to retired /projects/react-tailwind-starter`
+      )
+    }
+
+    const projectsHtml = readRouteHtml('/projects')
+    assert.match(
+      projectsHtml,
+      /<a\b[^>]*\bhref="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.digiventure\.ventfit"/i,
+      '/projects missing direct Play Store <a> link for VentFit'
+    )
+    assert.match(
+      projectsHtml,
+      /<a\b[^>]*\bhref="https:\/\/github\.com\/HellBus1\/ts-react-tailwind-starter"/i,
+      '/projects missing direct GitHub <a> link for ts-react-tailwind-starter'
+    )
+    assert.ok(
+      !projectsHtml.includes('hover:scale-105'),
+      '/projects should not use hover:scale-105 transforms'
+    )
   })
 
   it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {

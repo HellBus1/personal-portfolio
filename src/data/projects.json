@@ -2,7 +2,7 @@
   {
     "id": "ventnote",
     "name": "VentNote",
-    "shortDescription": "VentNote is a simple note management app built with native Kotlin, making note-taking a breeze.",
+    "shortDescription": "Offline-first Android note-taking app built with Kotlin, Jetpack Compose, Material 3, Room SQLite, and a custom Markdown editor.",
     "banner": "/data/assets/projects/ventnote_banner.jpg",
     "project_link": "https://github.com/HellBus1/VentNote",
     "path": "https://play.google.com/store/apps/details?id=com.digiventure.ventnote",
@@ -10,94 +10,88 @@
       "seconds": 1680714000,
       "nanoseconds": 384000000
     },
-    "stacks": [
-      "kotlin",
-      "android studio"
-    ],
+    "stacks": ["kotlin", "android studio"],
     "year": "2023",
     "featured": true,
-    "platform": "android"
-  },
-  {
-    "id": "ventfit",
-    "name": "VentFit",
-    "shortDescription": "VentFit empowers your health journey with a BMI Calculator and more, built with Flutter.",
-    "banner": "/data/assets/projects/ventfit_banner.jpg",
-    "project_link": "https://github.com/HellBus1/VentFit",
-    "path": "https://play.google.com/store/apps/details?id=com.digiventure.ventfit",
-    "createdAt": {
-      "seconds": 1680714000,
-      "nanoseconds": 384000000
-    },
-    "stacks": [
-      "flutter",
-      "dart",
-      "android studio"
-    ],
-    "year": "2023",
-    "featured": true,
-    "platform": "android"
+    "hasCaseStudy": true,
+    "platform": "android",
+    "externalLabel": "Google Play",
+    "highlight": "Jetpack Compose · ~2.95 MB APK · 5,000+ downloads"
   },
   {
     "id": "investcount",
     "name": "InvestCount",
-    "shortDescription": "InvestCount is a simple investment calculator that helps you calculate interest to make smarter financial decisions.",
+    "shortDescription": "Indonesian deposit calculator comparing 35 bank and BPR rates with 20% PPh Final tax, LPS guarantee limits, and a monthly budget planner.",
     "banner": "/data/assets/projects/investcount_banner.png",
     "project_link": "https://github.com/HellBus1/InvestCount",
     "path": "https://investcount.mattrmost.com/",
     "createdAt": {
-      "seconds": 1680714000,
-      "nanoseconds": 384000000
+      "seconds": 1704067200,
+      "nanoseconds": 0
     },
-    "stacks": [
-      "typescript",
-      "tailwindcss",
-      "daisyui",
-      "react"
-    ],
+    "stacks": ["typescript", "react", "tailwindcss"],
     "year": "2024",
     "featured": true,
-    "platform": "web"
+    "hasCaseStudy": true,
+    "platform": "web",
+    "externalLabel": "Live App",
+    "highlight": "v1.7.1 · 35 Indonesian Banks & BPRs · Zero-dependency SSG"
   },
   {
     "id": "spring-boot-exploration",
     "name": "Spring Boot Exploration",
-    "shortDescription": "A repository dedicated to exploring the industry standards of software engineering with Spring Boot.",
+    "shortDescription": "Hands-on Java and Spring Boot engineering laboratory benchmarking JVM garbage collectors and database transaction failure modes.",
     "banner": "/data/assets/projects/springboot_exploration.jpg",
     "project_link": "https://github.com/HellBus1/spring-playground",
     "path": "https://github.com/HellBus1/spring-playground",
     "createdAt": {
-      "seconds": 1680714000,
-      "nanoseconds": 384000000
+      "seconds": 1711929600,
+      "nanoseconds": 0
     },
-    "stacks": [
-      "spring",
-      "springboot",
-      "java"
-    ],
+    "stacks": ["java", "spring", "springboot"],
     "year": "2024",
+    "featured": true,
+    "hasCaseStudy": true,
+    "platform": "web",
+    "externalLabel": "GitHub",
+    "highlight": "JVM GC Tuning · @Transactional Failure Labs"
+  },
+  {
+    "id": "ventfit",
+    "name": "VentFit",
+    "shortDescription": "Cross-platform Flutter BMI calculator and personal health tracking utility published on Google Play.",
+    "banner": "/data/assets/projects/ventfit_banner.jpg",
+    "project_link": "https://github.com/HellBus1/VentFit",
+    "path": "https://play.google.com/store/apps/details?id=com.digiventure.ventfit",
+    "createdAt": {
+      "seconds": 1685836800,
+      "nanoseconds": 0
+    },
+    "stacks": ["flutter", "dart", "android studio"],
+    "year": "2023",
     "featured": false,
-    "platform": "web"
+    "hasCaseStudy": false,
+    "platform": "android",
+    "externalLabel": "Google Play",
+    "highlight": "Flutter · Dart · Android"
   },
   {
     "id": "react-tailwind-starter",
-    "name": "React Tailwind Starter",
-    "shortDescription": "React Tailwind Starter is a React.js template with Vite, packed with all the essential libraries.",
+    "name": "ts-react-tailwind-starter",
+    "shortDescription": "Opinionated React 18, TypeScript, Vite, and Tailwind CSS starter boilerplate used to bootstrap production web apps.",
     "banner": "/data/assets/projects/react_template_banner.png",
     "project_link": "https://github.com/HellBus1/ts-react-tailwind-starter",
     "path": "https://github.com/HellBus1/ts-react-tailwind-starter",
     "createdAt": {
-      "seconds": 1680714000,
-      "nanoseconds": 384000000
+      "seconds": 1709251200,
+      "nanoseconds": 0
     },
-    "stacks": [
-      "typescript",
-      "tailwindcss",
-      "daisyui",
-      "react"
-    ],
+    "stacks": ["typescript", "react", "tailwindcss", "daisyui"],
     "year": "2024",
     "featured": false,
-    "platform": "web"
+    "hasCaseStudy": false,
+    "platform": "web",
+    "externalLabel": "GitHub",
+    "highlight": "Vite · React 18 · TypeScript Boilerplate"
   }
 ]
