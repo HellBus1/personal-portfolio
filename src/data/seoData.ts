@@ -272,9 +272,9 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/articles': {
     path: '/articles',
-    title: 'Technical Articles & Publications — Syubban Fakhriya',
+    title: 'Technical Articles — Syubban Fakhriya',
     description:
-      'Deep dives into software engineering, database transactions, JVM garbage collection, generative AI engineering workflows, and mobile frameworks.',
+      'Engineering articles on Spring Boot database transactions, JVM garbage collection tuning, and cross-platform mobile architecture.',
     canonical: `${SITE_URL}/articles`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'website',
@@ -284,15 +284,16 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
       'Spring Boot Tutorials',
       'Garbage Collector',
       'Database Transactions',
-      'AI Workflows'
+      'Mobile Architecture'
     ],
     schema: [
       {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'Technical Articles & Publications',
+        name: 'Technical Articles',
         url: `${SITE_URL}/articles`,
-        description: 'Technical writing, guides, and engineering reflections by Syubban Fakhriya.',
+        description:
+          'Curated engineering articles on backend systems, Spring Boot, and mobile architecture by Syubban Fakhriya.',
         author: { '@id': `${SITE_URL}/#person` }
       },
       {

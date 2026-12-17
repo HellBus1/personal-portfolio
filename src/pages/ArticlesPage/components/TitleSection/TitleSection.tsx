@@ -5,11 +5,11 @@ const TitleSection = () => {
         Technical Writing
       </span>
       <h1 className='text-3xl sm:text-4xl md:text-5xl font-bold font-display text-neutral-content tracking-tight mb-3'>
-        Articles &amp; Publications
+        Articles
       </h1>
-      <p className='text-sm sm:text-base text-base-content/80 max-w-2xl leading-relaxed'>
-        Articles exploring backend architecture, Spring Boot performance optimization, database
-        transactions, and mobile cross-platform patterns.
+      <p className='text-sm sm:text-base text-base-content max-w-2xl leading-relaxed'>
+        Curated engineering essays published on Medium covering Spring Boot database transactions,
+        JVM garbage collection tuning, and cross-platform mobile architecture.
       </p>
     </div>
   )
