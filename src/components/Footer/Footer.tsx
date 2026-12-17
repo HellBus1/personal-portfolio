@@ -1,6 +1,7 @@
 import { SiGithub, SiLinkedin, SiMedium } from 'react-icons/si'
 import { FaInstagram } from 'react-icons/fa'
 import { IoArrowUp } from 'react-icons/io5'
+import { GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, MEDIUM_URL } from '@/constants/contact'
 
 const Footer = () => {
   const scrollToTop = () => {
@@ -28,7 +29,7 @@ const Footer = () => {
           {/* Social Icons */}
           <div className='flex items-center gap-3 text-base-content'>
             <a
-              href='https://github.com/HellBus1'
+              href={GITHUB_URL}
               target='_blank'
               rel='noopener noreferrer'
               className='hover:text-primary transition-colors p-1.5 rounded-md hover:bg-base-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
@@ -37,7 +38,7 @@ const Footer = () => {
               <SiGithub size={16} aria-hidden='true' />
             </a>
             <a
-              href='https://www.linkedin.com/in/syubban-fakhriya/'
+              href={LINKEDIN_URL}
               target='_blank'
               rel='noopener noreferrer'
               className='hover:text-primary transition-colors p-1.5 rounded-md hover:bg-base-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
@@ -46,7 +47,7 @@ const Footer = () => {
               <SiLinkedin size={16} aria-hidden='true' />
             </a>
             <a
-              href='https://medium.com/@fakrii'
+              href={MEDIUM_URL}
               target='_blank'
               rel='noopener noreferrer'
               className='hover:text-primary transition-colors p-1.5 rounded-md hover:bg-base-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
@@ -55,7 +56,7 @@ const Footer = () => {
               <SiMedium size={16} aria-hidden='true' />
             </a>
             <a
-              href='https://instagram.com/mattr.most'
+              href={INSTAGRAM_URL}
               target='_blank'
               rel='noopener noreferrer'
               className='hover:text-primary transition-colors p-1.5 rounded-md hover:bg-base-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'

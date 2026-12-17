@@ -1,3 +1,5 @@
+import { GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, MEDIUM_URL } from '@/constants/contact'
+
 export interface RouteSEO {
   path: string
   title: string
@@ -35,12 +37,7 @@ export const personSchema = {
   },
   description:
     'Full-Stack Developer and Content Writer specialized in Java, Spring Boot, React, TypeScript, Kotlin, and scalable software architecture.',
-  sameAs: [
-    'https://github.com/HellBus1',
-    'https://www.linkedin.com/in/syubban-fakhriya/',
-    'https://medium.com/@fakrii',
-    'https://instagram.com/mattr.most'
-  ],
+  sameAs: [GITHUB_URL, LINKEDIN_URL, MEDIUM_URL, INSTAGRAM_URL],
   knowsAbout: [
     'Java',
     'Spring Boot',
@@ -308,18 +305,19 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/about': {
     path: '/about',
-    title: 'About Syubban Fakhriya — Full-Stack Engineer & Background',
+    title: 'About Syubban Fakhriya — Software Engineer & Background',
     description:
-      'Learn about Syubban Fakhriya, a Software Engineer based in Indonesia with 2+ years of experience building resilient systems with Java, Spring Boot, React, and Kotlin.',
+      'Learn about Syubban Fakhriya, a Software Engineer in Jakarta with 3+ years of experience building resilient payment systems and applications with Java, Spring Boot, React, TypeScript, and Kotlin.',
     canonical: `${SITE_URL}/about`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'profile',
     sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
       'About Syubban Fakhriya',
-      'Software Engineer Resume',
-      'Engineering Philosophy',
-      'PT SMBC Indonesia'
+      'Software Engineer',
+      'PT SMBC Indonesia',
+      'Java Spring Boot Engineer',
+      'Freelance Software Engineer'
     ],
     schema: [
       {
