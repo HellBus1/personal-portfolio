@@ -10,6 +10,7 @@ export default [
       'reportWebVitals.js',
       'setupTests.js',
       'vite.config.*',
+      'vitest.config.*',
       'tailwind.config.*',
       'postcss.config.*',
       'node_modules/**'
@@ -44,6 +45,12 @@ export default [
       'comma-dangle': ['error', 'never'],
       'no-underscore-dangle': 'off',
       'class-methods-use-this': 'off'
+    }
+  },
+  {
+    files: ['src/entry-server.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off'
     }
   }
 ];

@@ -1,0 +1,228 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, it } from 'node:test'
+
+const rootDir = path.resolve(import.meta.dirname, '..')
+const distDir = path.resolve(rootDir, 'dist')
+const distSsrDir = path.resolve(rootDir, 'dist-ssr')
+
+const SITE_URL = 'https://mattrmost.com'
+const PERSON_ID = `${SITE_URL}/#person`
+
+const INDEXABLE_ROUTES = [
+  '/',
+  '/projects',
+  '/projects/ventnote',
+  '/projects/ventfit',
+  '/projects/investcount',
+  '/projects/spring-boot-exploration',
+  '/projects/react-tailwind-starter',
+  '/articles',
+  '/about'
+]
+
+const LEGAL_ROUTES = [
+  '/ventnote-privacy-policy',
+  '/ventnote-oauth-privacy-policy',
+  '/ventfit-privacy-policy'
+]
+
+const ALL_ROUTES = [...INDEXABLE_ROUTES, ...LEGAL_ROUTES]
+
+function routeHtmlPath(route) {
+  if (route === '/') return path.join(distDir, 'index.html')
+  return path.join(distDir, route.replace(/^\//, ''), 'index.html')
+}
+
+function readRouteHtml(route) {
+  const filePath = routeHtmlPath(route)
+  assert.ok(fs.existsSync(filePath), `Expected pre-rendered HTML at ${filePath}`)
+  return fs.readFileSync(filePath, 'utf-8')
+}
+
+function extractMeta(html, attr, key) {
+  const attrFirst = `<meta[^>]*\\b${attr}=["']${key}["'][^>]*\\bcontent=["']([^"']*)["'][^>]*>`
+  const contentFirst = `<meta[^>]*\\bcontent=["']([^"']*)["'][^>]*\\b${attr}=["']${key}["'][^>]*>`
+  const match = html.match(new RegExp(`${attrFirst}|${contentFirst}`, 'i'))
+  return match ? (match[1] ?? match[2] ?? null) : null
+}
+
+function extractCanonical(html) {
+  const relFirst = '<link[^>]*\\brel=["\']canonical["\'][^>]*\\bhref=["\']([^"\']*)["\'][^>]*>'
+  const hrefFirst = '<link[^>]*\\bhref=["\']([^"\']*)["\'][^>]*\\brel=["\']canonical["\'][^>]*>'
+  const match = html.match(new RegExp(`${relFirst}|${hrefFirst}`, 'i'))
+  return match ? (match[1] ?? match[2] ?? null) : null
+}
+
+function extractJsonLdScripts(html) {
+  const regex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
+  return [...html.matchAll(regex)].map((m) => JSON.parse(m[1]))
+}
+
+function referencesPersonId(value) {
+  if (!value || typeof value !== 'object') return false
+  if (Array.isArray(value)) return value.some(referencesPersonId)
+  if (value['@id'] === PERSON_ID) return true
+  return Object.values(value).some(referencesPersonId)
+}
+
+function graphReferencesPerson(graph) {
+  return graph.some((node) => {
+    if (node['@id'] === PERSON_ID) return false
+    return referencesPersonId(node)
+  })
+}
+
+describe('Build-output SSG seam (dist/)', () => {
+  it('pre-renders every expected route with non-empty root HTML', () => {
+    for (const route of ALL_ROUTES) {
+      const html = readRouteHtml(route)
+      const rootMatch = html.match(/<div id="root">([\s\S]*?)<\/div>/)
+      assert.ok(rootMatch && rootMatch[1].trim().length > 0, `Route ${route} rendered empty #root`)
+    }
+  })
+
+  it('pre-renders dedicated 404.html with single <h1>, noindex, and no homepage JSON-LD', () => {
+    const notFoundPath = path.join(distDir, '404.html')
+    assert.ok(fs.existsSync(notFoundPath), 'Expected dist/404.html to be pre-rendered')
+    const html = fs.readFileSync(notFoundPath, 'utf-8')
+    const h1Matches = html.match(/<h1\b[^>]*>/gi) ?? []
+    assert.equal(h1Matches.length, 1, `Expected 1 <h1> on 404.html, found ${h1Matches.length}`)
+    assert.match(html, /Page Not Found/i)
+    assert.equal(extractMeta(html, 'name', 'robots'), 'noindex, follow')
+    assert.equal(extractJsonLdScripts(html).length, 0)
+  })
+
+  it('renders exactly one <h1> per pre-rendered page', () => {
+    for (const route of ALL_ROUTES) {
+      const html = readRouteHtml(route)
+      const h1Matches = html.match(/<h1\b[^>]*>/gi) ?? []
+      assert.equal(
+        h1Matches.length,
+        1,
+        `Expected exactly 1 <h1> on ${route}, found ${h1Matches.length}`
+      )
+    }
+  })
+
+  it('emits normalized canonical, og:url, title, description, and images on every route', () => {
+    for (const route of ALL_ROUTES) {
+      const html = readRouteHtml(route)
+      const expectedCanonical = route === '/' ? `${SITE_URL}/` : `${SITE_URL}${route}`
+      assert.equal(extractCanonical(html), expectedCanonical, `Canonical mismatch on ${route}`)
+      assert.equal(
+        extractMeta(html, 'property', 'og:url'),
+        expectedCanonical,
+        `og:url mismatch on ${route}`
+      )
+
+      const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i)
+      assert.ok(titleMatch && titleMatch[1].trim().length > 0, `Missing <title> on ${route}`)
+      const description = extractMeta(html, 'name', 'description')
+      assert.ok(description && description.trim().length > 0, `Missing description on ${route}`)
+      assert.ok(extractMeta(html, 'property', 'og:image'), `Missing og:image on ${route}`)
+      assert.ok(extractMeta(html, 'name', 'twitter:image'), `Missing twitter:image on ${route}`)
+    }
+  })
+
+  it('emits valid @graph JSON-LD with embedded #person wherever referenced', () => {
+    for (const route of INDEXABLE_ROUTES) {
+      const html = readRouteHtml(route)
+      const scripts = extractJsonLdScripts(html)
+      assert.equal(scripts.length, 1, `Expected 1 JSON-LD on ${route}, found ${scripts.length}`)
+      const payload = scripts[0]
+      assert.equal(payload['@context'], 'https://schema.org', `Missing @context on ${route}`)
+      assert.ok(Array.isArray(payload['@graph']), `Expected @graph array on ${route}`)
+      const graph = payload['@graph']
+      if (graphReferencesPerson(graph)) {
+        const hasPerson = graph.some(
+          (node) => node['@id'] === PERSON_ID && node['@type'] === 'Person'
+        )
+        assert.ok(hasPerson, `Route ${route} references ${PERSON_ID} without Person node`)
+      }
+    }
+
+    for (const route of LEGAL_ROUTES) {
+      const html = readRouteHtml(route)
+      assert.equal(extractJsonLdScripts(html).length, 0, `Legal Page ${route} must omit JSON-LD`)
+    }
+  })
+
+  it('sets index, follow on portfolio routes and noindex, follow on Legal Pages', () => {
+    for (const route of INDEXABLE_ROUTES) {
+      const html = readRouteHtml(route)
+      assert.equal(extractMeta(html, 'name', 'robots'), 'index, follow', `Wrong robots on ${route}`)
+    }
+
+    for (const route of LEGAL_ROUTES) {
+      const html = readRouteHtml(route)
+      assert.equal(
+        extractMeta(html, 'name', 'robots'),
+        'noindex, follow',
+        `Legal Page ${route} must be noindex, follow`
+      )
+      assert.equal(
+        extractMeta(html, 'name', 'keywords'),
+        null,
+        `Legal Page ${route} should not inherit homepage keywords`
+      )
+    }
+  })
+
+  it('generates sitemap.xml containing only indexable routes and excluding Legal Pages', () => {
+    const sitemapPath = path.join(distDir, 'sitemap.xml')
+    assert.ok(fs.existsSync(sitemapPath), 'dist/sitemap.xml must exist')
+    const sitemap = fs.readFileSync(sitemapPath, 'utf-8')
+    const urlMatches = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+    assert.equal(urlMatches.length, INDEXABLE_ROUTES.length, 'Unexpected <url> count in sitemap')
+
+    for (const route of INDEXABLE_ROUTES) {
+      const loc = route === '/' ? `${SITE_URL}/` : `${SITE_URL}${route}`
+      assert.ok(urlMatches.includes(loc), `sitemap.xml missing ${loc}`)
+    }
+
+    for (const route of LEGAL_ROUTES) {
+      const loc = `${SITE_URL}${route}`
+      assert.ok(!urlMatches.includes(loc), `sitemap.xml must exclude Legal Page ${loc}`)
+    }
+  })
+
+  it('generates robots.txt and _redirects with exact 301 rules and no soft-404 catch-all', () => {
+    const robots = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf-8')
+    assert.ok(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`))
+
+    const redirects = fs.readFileSync(path.join(distDir, '_redirects'), 'utf-8')
+    assert.match(redirects, /^\/transparency\s+\/about\s+301$/m)
+    assert.match(
+      redirects,
+      /^\/projects\/springboot-exploration\s+\/projects\/spring-boot-exploration\s+301$/m
+    )
+    assert.match(
+      redirects,
+      /^\/projects\/react-template\s+\/projects\/react-tailwind-starter\s+301$/m
+    )
+    assert.doesNotMatch(redirects, /^\/\*\s+\/index\.html\s+200$/m)
+  })
+
+  it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {
+    assert.equal(fs.existsSync(distSsrDir), false, 'Temporary dist-ssr directory should be removed')
+
+    const htmlFiles = [...ALL_ROUTES.map(routeHtmlPath), path.join(distDir, '404.html')]
+    for (const filePath of htmlFiles) {
+      const html = fs.readFileSync(filePath, 'utf-8')
+      const jsRefs = [...html.matchAll(/<script[^>]*\bsrc=["'](\/assets\/[^"']+)["'][^>]*>/gi)]
+      const cssRefs = [
+        ...html.matchAll(/<link[^>]*\bhref=["'](\/assets\/[^"']+\.css)["'][^>]*>/gi)
+      ]
+      const assetRefs = [...jsRefs, ...cssRefs].map((m) => m[1])
+      assert.ok(assetRefs.length >= 2, `Expected built JS and CSS references in ${filePath}`)
+
+      for (const ref of assetRefs) {
+        const assetPath = path.join(distDir, ref.replace(/^\//, ''))
+        assert.ok(fs.existsSync(assetPath), `Referenced asset missing: ${ref}`)
+        assert.ok(fs.statSync(assetPath).size > 0, `Referenced asset is empty: ${ref}`)
+      }
+    }
+  })
+})
