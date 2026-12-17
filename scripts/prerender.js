@@ -197,10 +197,12 @@ Sitemap: ${SITE_URL}/sitemap.xml
 
   // Generate _redirects for Cloudflare Pages (no /* 200 catch-all so dist/404.html returns HTTP 404)
   console.log('  ➔ Generating Cloudflare Pages _redirects...')
-  const redirectsContent = `# Legacy and Mismatched URL 301 Redirects
-/transparency                     /about                           301
+  const redirectsContent = `# Legacy and Retired URL 301 Redirects
+/transparency                     /about                            301
 /projects/springboot-exploration  /projects/spring-boot-exploration 301
-/projects/react-template          /projects/react-tailwind-starter  301
+/projects/ventfit                 /projects                         301
+/projects/react-tailwind-starter  /projects                         301
+/projects/react-template          /projects                         301
 `
   fs.writeFileSync(path.resolve(distDir, '_redirects'), redirectsContent, 'utf-8')
   fs.writeFileSync(path.resolve(publicDir, '_redirects'), redirectsContent, 'utf-8')

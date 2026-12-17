@@ -185,58 +185,21 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
       }
     ]
   },
-  '/projects/ventfit': {
-    path: '/projects/ventfit',
-    title: 'VentFit: Flutter Health & BMI Tracker — Syubban Fakhriya',
-    description:
-      'VentFit empowers personal health tracking with a sleek BMI Calculator and fitness metrics, built with Flutter, Dart, and cross-platform architecture.',
-    canonical: `${SITE_URL}/projects/ventfit`,
-    ogImage: `${SITE_URL}/data/assets/projects/ventfit_banner.jpg`,
-    ogType: 'article',
-    sitemap: { priority: '0.8', changefreq: 'monthly' },
-    keywords: ['VentFit', 'Flutter', 'Dart', 'BMI Calculator', 'Health App', 'Mobile Development'],
-    schema: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'VentFit',
-        operatingSystem: 'Android',
-        applicationCategory: 'HealthAndFitnessApplication',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        downloadUrl: 'https://play.google.com/store/apps/details?id=com.digiventure.ventfit',
-        author: { '@id': `${SITE_URL}/#person` }
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE_URL}/projects` },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: 'VentFit',
-            item: `${SITE_URL}/projects/ventfit`
-          }
-        ]
-      }
-    ]
-  },
   '/projects/investcount': {
     path: '/projects/investcount',
-    title: 'InvestCount: Deposit & Investment Calculator — Syubban Fakhriya',
+    title: 'InvestCount: Indonesian Deposit & Rate Calculator — Syubban Fakhriya',
     description:
-      'InvestCount is a smart financial investment calculator helping users evaluate fixed deposit yields, tax liabilities, and compounding returns.',
+      'InvestCount compares 35 Indonesian bank and BPR deposit rates with 20% PPh Final tax, LPS guarantee limits, and monthly budget planning.',
     canonical: `${SITE_URL}/projects/investcount`,
     ogImage: `${SITE_URL}/data/assets/projects/investcount_banner.png`,
     ogType: 'article',
     sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
       'InvestCount',
-      'Investment Calculator',
+      'Deposit Calculator',
       'Kalkulator Deposito',
+      'LPS',
       'React',
-      'Financial Tool',
       'TypeScript'
     ],
     schema: [
@@ -302,41 +265,6 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
             position: 3,
             name: 'Spring Boot Exploration',
             item: `${SITE_URL}/projects/spring-boot-exploration`
-          }
-        ]
-      }
-    ]
-  },
-  '/projects/react-tailwind-starter': {
-    path: '/projects/react-tailwind-starter',
-    title: 'React Tailwind Starter: Vite Boilerplate — Syubban Fakhriya',
-    description:
-      'Production-ready React 18 starter template configured with Vite, TypeScript, Tailwind CSS, and DaisyUI.',
-    canonical: `${SITE_URL}/projects/react-tailwind-starter`,
-    ogImage: `${SITE_URL}/data/assets/projects/react_template_banner.png`,
-    ogType: 'article',
-    sitemap: { priority: '0.8', changefreq: 'monthly' },
-    keywords: ['React Template', 'Vite Boilerplate', 'Tailwind CSS', 'TypeScript', 'DaisyUI'],
-    schema: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareSourceCode',
-        name: 'React Tailwind Starter',
-        codeRepository: 'https://github.com/HellBus1/ts-react-tailwind-starter',
-        programmingLanguage: 'TypeScript',
-        author: { '@id': `${SITE_URL}/#person` }
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE_URL}/projects` },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: 'React Tailwind Starter',
-            item: `${SITE_URL}/projects/react-tailwind-starter`
           }
         ]
       }

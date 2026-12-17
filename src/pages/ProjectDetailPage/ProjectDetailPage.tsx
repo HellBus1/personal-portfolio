@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import RootLayout from '@/components/RootLayout/RootLayout'
 import { IoArrowBackOutline, IoShareOutline } from 'react-icons/io5'
 import projectsData from '@/data/projects.json'
+import { Project } from '@/model/project'
 import { getStackIcon } from '@/theme'
 
 // Eagerly import all project MDX modules so they are available synchronously during SSR
@@ -11,15 +12,18 @@ const projectModules = import.meta.glob<{ default: React.ComponentType }>(
   { eager: true }
 )
 
+const PROJECTS = projectsData as Project[]
+
 const ProjectDetailPage = () => {
   const { projectId } = useParams<{ projectId: string }>()
   const navigate = useNavigate()
 
-  const project = projectsData.find((p) => p.id === projectId) || null
+  const candidate = PROJECTS.find((p) => p.id === projectId) || null
+  const project = candidate?.hasCaseStudy ? candidate : null
 
   useEffect(() => {
     if (!project) {
-      navigate('/projects')
+      navigate('/projects', { replace: true })
     }
   }, [project, navigate])
 
@@ -57,13 +61,13 @@ const ProjectDetailPage = () => {
             </span>
           </nav>
 
-          <button
-            onClick={() => navigate('/projects')}
-            className='inline-flex items-center gap-1.5 text-xs text-base-content/70 hover:text-primary transition-colors font-medium'
+          <Link
+            to='/projects'
+            className='inline-flex items-center gap-1.5 text-xs text-base-content hover:text-primary transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded'
           >
-            <IoArrowBackOutline size={15} />
+            <IoArrowBackOutline size={15} aria-hidden='true' />
             <span>Back to archive</span>
-          </button>
+          </Link>
         </div>
 
         {/* Hero Section */}
