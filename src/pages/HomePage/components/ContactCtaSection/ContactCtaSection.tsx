@@ -31,7 +31,7 @@ const ContactCtaSection = () => {
             >
               {CONTACT_EMAIL}
             </a>{' '}
-            or connect on LinkedIn. Based in Jakarta (UTC+7) — I typically respond within 24 hours.
+            or connect on LinkedIn. Based in Jakarta (UTC+7). I typically respond within 24 hours.
           </p>
         </div>
 

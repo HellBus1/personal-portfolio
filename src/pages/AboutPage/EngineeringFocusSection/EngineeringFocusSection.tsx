@@ -18,7 +18,7 @@ const FOCUS_AREAS: FocusArea[] = [
     title: 'Full-Stack Web Applications',
     scope: 'React, TypeScript & Static Pre-Rendering',
     description:
-      'Delivering fast, accessible React and TypeScript interfaces — from financial calculators like InvestCount to SEO-ready static builds with WCAG AA dark and light themes.'
+      'Delivering fast, accessible React and TypeScript interfaces, from financial calculators like InvestCount to SEO-ready static builds with WCAG AA dark and light themes.'
   },
   {
     index: '03',

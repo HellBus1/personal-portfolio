@@ -12,7 +12,7 @@ The homepage (`src/pages/HomePage/HomePage.tsx`) uses varied section layouts so 
 3. **MoreShippedWorkSection** — Compact 2-column strip immediately below Flagship Projects showcasing lightweight **Projects** (`VentFit`, `ts-react-tailwind-starter`) via `ProjectItem` (`CompactProjectCard`) with direct external links to Google Play and GitHub (never retired internal slugs).
 4. **ServicesSection** — Concise **"How I Can Help"** band rendered as a numbered, ruled editorial `<ol>` (`01`–`03`) covering Backend & Payment/API Systems (Java/Spring Boot), Web Applications & Interfaces (React/TypeScript), and Mobile Applications (Kotlin/Flutter) — zero pricing tables or fabricated testimonials.
 5. **ArticleSection** (`#articles-section`) — Three curated engineering **Articles** (`getFeaturedArticles`) rendered in a ruled editorial `<ol>` with shared `ArticleItem` and a semantic `<Link>` to `/articles`.
-6. **ContactCtaSection** (`#contact-section`) — Closing Contact CTA band reusing `CopyEmailButton` (`hello@mattrmost.com`), direct `mailto:`, canonical LinkedIn (`https://www.linkedin.com/in/syubban/`), and `<Link to="/about#contact">`.
+6. **ContactCtaSection** (`#contact-section`) — Closing Contact CTA band reusing `CopyEmailButton` (`mosmatter1@gmail.com`), direct `mailto:`, canonical LinkedIn (`https://www.linkedin.com/in/syubban/`), and `<Link to="/about#contact">`.
 
 ## 2. Anti-Slop Rules
 - Zero pulsing availability dots (`animate-pulse`), sparkle icons, blurred gradient avatar halos (`blur-md`), `scale-105` hover zooms, or vanity stat boxes (`2+ Yrs`, `5+ Projects Built`).

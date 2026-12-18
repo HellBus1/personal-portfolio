@@ -70,7 +70,7 @@ export const websiteSchema = {
 export const routeSeoRegistry: Record<string, RouteSEO> = {
   '/': {
     path: '/',
-    title: 'Syubban Fakhriya — Software Engineer (Java, Spring Boot, React, Kotlin)',
+    title: 'Syubban Fakhriya | Software Engineer (Java, Spring Boot, React, Kotlin)',
     description:
       'Portfolio of Syubban Fakhriya, a Software Engineer with 3+ years of experience at PT. SMBC Indonesia building Java/Spring Boot payment backends, React/TypeScript web apps, and Kotlin/Flutter mobile apps.',
     canonical: `${SITE_URL}/`,
@@ -94,7 +94,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/projects': {
     path: '/projects',
-    title: 'Projects & Engineering Archive — Syubban Fakhriya',
+    title: 'Projects & Engineering Archive | Syubban Fakhriya',
     description:
       'Explore production-ready applications, open-source repositories, and native mobile utilities built with Java, Kotlin, Flutter, and React by Syubban Fakhriya.',
     canonical: `${SITE_URL}/projects`,
@@ -130,7 +130,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/projects/ventnote': {
     path: '/projects/ventnote',
-    title: 'VentNote: Privacy-Focused Offline Android Note App — Syubban Fakhriya',
+    title: 'VentNote: Privacy-Focused Offline Android Note App | Syubban Fakhriya',
     description:
       'VentNote is an offline-first Android app built with Kotlin, Jetpack Compose, Material 3, Clean Architecture, and Room SQLite (~2.95 MB release APK, 5,000+ Play Store downloads).',
     canonical: `${SITE_URL}/projects/ventnote`,
@@ -186,7 +186,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/projects/investcount': {
     path: '/projects/investcount',
-    title: 'InvestCount: Indonesian Deposit & Rate Calculator — Syubban Fakhriya',
+    title: 'InvestCount: Indonesian Deposit & Rate Calculator | Syubban Fakhriya',
     description:
       'InvestCount compares 35 Indonesian bank and BPR deposit rates with 20% PPh Final tax, LPS guarantee limits, and monthly budget planning.',
     canonical: `${SITE_URL}/projects/investcount`,
@@ -229,7 +229,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/projects/spring-boot-exploration': {
     path: '/projects/spring-boot-exploration',
-    title: 'Spring Boot Exploration: Transactions & JVM GC Lab — Syubban Fakhriya',
+    title: 'Spring Boot Exploration: Transactions & JVM GC Lab | Syubban Fakhriya',
     description:
       'A modular Java 21 and Spring Boot 3.4 laboratory isolating @Transactional rollback and locking failure modes alongside containerized JVM garbage collector benchmarks.',
     canonical: `${SITE_URL}/projects/spring-boot-exploration`,
@@ -272,7 +272,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/articles': {
     path: '/articles',
-    title: 'Technical Articles — Syubban Fakhriya',
+    title: 'Technical Articles | Syubban Fakhriya',
     description:
       'Engineering articles on Spring Boot database transactions, JVM garbage collection tuning, and cross-platform mobile architecture.',
     canonical: `${SITE_URL}/articles`,
@@ -308,7 +308,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/about': {
     path: '/about',
-    title: 'About Syubban Fakhriya — Software Engineer & Background',
+    title: 'About Syubban Fakhriya | Software Engineer & Background',
     description:
       'Learn about Syubban Fakhriya, a Software Engineer in Jakarta with 3+ years of experience building resilient payment systems and applications with Java, Spring Boot, React, TypeScript, and Kotlin.',
     canonical: `${SITE_URL}/about`,
@@ -341,7 +341,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/ventnote-privacy-policy': {
     path: '/ventnote-privacy-policy',
-    title: 'VentNote Privacy Policy — Syubban Fakhriya',
+    title: 'VentNote Privacy Policy | Syubban Fakhriya',
     description: 'Privacy Policy for the VentNote Android application.',
     canonical: `${SITE_URL}/ventnote-privacy-policy`,
     ogImage: DEFAULT_OG_IMAGE,
@@ -350,7 +350,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/ventnote-oauth-privacy-policy': {
     path: '/ventnote-oauth-privacy-policy',
-    title: 'VentNote Google Drive OAuth Privacy Policy — Syubban Fakhriya',
+    title: 'VentNote Google Drive OAuth Privacy Policy | Syubban Fakhriya',
     description:
       'Privacy policy and disclosure regarding Google Drive OAuth integration for VentNote backup synchronization.',
     canonical: `${SITE_URL}/ventnote-oauth-privacy-policy`,
@@ -360,7 +360,7 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
   },
   '/ventfit-privacy-policy': {
     path: '/ventfit-privacy-policy',
-    title: 'VentFit Privacy Policy — Syubban Fakhriya',
+    title: 'VentFit Privacy Policy | Syubban Fakhriya',
     description: 'Privacy Policy for the VentFit Flutter application.',
     canonical: `${SITE_URL}/ventfit-privacy-policy`,
     ogImage: DEFAULT_OG_IMAGE,
@@ -462,7 +462,7 @@ export function getNotFoundSEO(path = '/404'): RouteSEO {
   const normalizedPath = normalizePath(path)
   return {
     path: normalizedPath,
-    title: 'Page Not Found — Syubban Fakhriya',
+    title: 'Page Not Found | Syubban Fakhriya',
     description: 'The requested page could not be found on mattrmost.com.',
     canonical: `${SITE_URL}${normalizedPath}`,
     ogImage: DEFAULT_OG_IMAGE,

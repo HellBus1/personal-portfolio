@@ -11,7 +11,7 @@ The About page uses a focused max container width (`max-w-4xl`) with `space-y-14
 2. **ExperienceSection** — Single grounded editorial card for PT. SMBC Indonesia (`2023 – Present · 3+ years`, Jakarta) with concrete contributions and stack pills (never a single-item vertical timeline rail or glowing node).
 3. **EngineeringFocusSection** — Numbered, ruled editorial list (`01`–`03`) covering Backend & Payment Systems, Full-Stack Web Applications, and Pragmatic Mobile & Developer Tooling (no generic "What Drives Me" / sparkle / heart principle filler).
 4. **SkillsSection** — Accurate 2-column capability matrix (Backend & Data, Frontend & Web, Mobile Development, Tooling & Delivery) aligned with shipped **Projects** and **Articles**.
-5. **ContactSection** (`id="contact"`) — Direct email block (`hello@mattrmost.com`) with one-click `CopyEmailButton` (paired with direct `mailto:` link via `trailingAction` so live status feedback causes zero layout shift), response time/timezone note, and direct channel rows (LinkedIn, GitHub).
+5. **ContactSection** (`id="contact"`) — Direct email block (`mosmatter1@gmail.com`) with one-click `CopyEmailButton` (paired with direct `mailto:` link via `trailingAction` so live status feedback causes zero layout shift), response time/timezone note, and direct channel rows (LinkedIn, GitHub).
 
 ## 2. Copy & Domain Rules
 - Keep copy grounded in real shipped facts (`PT. SMBC Indonesia`, `3+ years`, real stacks, real Flagship Projects and Articles).

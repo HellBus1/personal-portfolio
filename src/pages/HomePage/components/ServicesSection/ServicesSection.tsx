@@ -17,7 +17,7 @@ const SERVICE_SCOPES: ServiceScope[] = [
     index: '02',
     title: 'Web Applications & Interfaces',
     summary:
-      'Building fast, accessible React and TypeScript web apps — from financial calculators and interactive dashboards to SEO-ready static sites with WCAG AA dark and light themes.',
+      'Building fast, accessible React and TypeScript web apps, including financial calculators, interactive dashboards, and SEO-ready static sites with WCAG AA dark and light themes.',
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite']
   },
   {
@@ -48,7 +48,7 @@ const ServicesSection = () => {
           </h2>
         </div>
         <p className='text-sm text-base-content max-w-md leading-relaxed'>
-          Focused technical scopes grounded in production stacks I ship daily — available for
+          Focused technical scopes grounded in production stacks I ship daily. Available for
           targeted freelance engagements and senior team roles.
         </p>
       </div>

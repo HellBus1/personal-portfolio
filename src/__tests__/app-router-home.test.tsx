@@ -193,17 +193,17 @@ describe('App-Router Homepage seam', () => {
     expect(ctaSection).not.toBeNull()
     const cta = within(ctaSection as HTMLElement)
 
-    expect(ctaSection).toHaveTextContent('hello@mattrmost.com')
+    expect(ctaSection).toHaveTextContent('mosmatter1@gmail.com')
 
     const mailtoLink = cta
       .getAllByRole('link')
-      .find((link) => link.getAttribute('href') === 'mailto:hello@mattrmost.com')
+      .find((link) => link.getAttribute('href') === 'mailto:mosmatter1@gmail.com')
     expect(mailtoLink).toBeDefined()
 
     const copyButton = cta.getByRole('button', { name: /copy email/i })
     await user.click(copyButton)
 
-    expect(writeText).toHaveBeenCalledWith('hello@mattrmost.com')
+    expect(writeText).toHaveBeenCalledWith('mosmatter1@gmail.com')
     expect(cta.getByRole('status')).toHaveTextContent(/copied/i)
 
     // Navigating via /about#contact scrolls directly to #contact instead of resetting to top

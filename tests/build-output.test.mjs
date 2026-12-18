@@ -366,8 +366,8 @@ describe('Build-output SSG seam (dist/)', () => {
     )
     assert.match(
       aboutHtml,
-      /<a\b[^>]*\bhref="mailto:hello@mattrmost\.com"/i,
-      '/about missing direct mailto:hello@mattrmost.com link'
+      /<a\b[^>]*\bhref="mailto:mosmatter1@gmail\.com"/i,
+      '/about missing direct mailto:mosmatter1@gmail.com link'
     )
     assert.match(
       aboutHtml,
@@ -448,7 +448,7 @@ describe('Build-output SSG seam (dist/)', () => {
         `${route} missing accessible breadcrumb nav`
       )
       assert.ok(
-        html.includes('mailto:hello@mattrmost.com'),
+        html.includes('mailto:mosmatter1@gmail.com'),
         `${route} missing closing Contact CTA direct email`
       )
       assert.match(
@@ -539,8 +539,8 @@ describe('Build-output SSG seam (dist/)', () => {
     assert.ok(homeHtml.includes('id="contact-section"'), '/ missing closing Contact CTA band')
     assert.match(
       homeHtml,
-      /<a\b[^>]*\bhref="mailto:hello@mattrmost\.com"/i,
-      '/ missing direct mailto:hello@mattrmost.com link'
+      /<a\b[^>]*\bhref="mailto:mosmatter1@gmail\.com"/i,
+      '/ missing direct mailto:mosmatter1@gmail.com link'
     )
     assert.match(
       homeHtml,
@@ -552,6 +552,19 @@ describe('Build-output SSG seam (dist/)', () => {
       /<a\b[^>]*\bhref="https:\/\/www\.linkedin\.com\/in\/syubban\/"/i,
       '/ missing canonical LinkedIn link'
     )
+
+    // Ensure no legacy hello@mattrmost.com email or em-dash AI-slop punctuation leaks into portfolio pages
+    for (const route of INDEXABLE_ROUTES) {
+      const html = readRouteHtml(route)
+      assert.ok(
+        !html.includes('hello@mattrmost.com'),
+        `${route} must use mosmatter1@gmail.com instead of hello@mattrmost.com`
+      )
+      assert.ok(
+        !html.includes('—') && !html.includes('&mdash;'),
+        `${route} must not contain em-dash (—) copy`
+      )
+    }
   })
 
   it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {

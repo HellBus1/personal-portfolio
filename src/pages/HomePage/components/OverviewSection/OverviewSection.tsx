@@ -25,7 +25,7 @@ const OverviewSection = () => {
 
           <p className='text-base sm:text-lg text-base-content max-w-2xl leading-relaxed mb-8'>
             I&apos;m{' '}
-            <strong className='text-neutral-content font-semibold'>Syubban Fakhriya</strong> — a
+            <strong className='text-neutral-content font-semibold'>Syubban Fakhriya</strong>, a
             Software Engineer with{' '}
             <strong className='text-neutral-content font-semibold'>3+ years of experience</strong>{' '}
             building digital payment microservices in Java and Spring Boot at{' '}

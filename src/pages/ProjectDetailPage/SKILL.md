@@ -17,4 +17,4 @@ description: Case Study page layout, MDX authoring rules, accessible tables/code
    - Wrap Markdown tables in a keyboard-scrollable `<div tabIndex={0}>` container (avoiding duplicate `role="region"` landmarks) and keep `<pre>` keyboard-scrollable.
    - Style `rehype-highlight` `.hljs-*` tokens in `src/index.css` with semantic WCAG AA palette variables for both dark and light themes.
    - Ground every claim, version number, and metric in the live GitHub repository — never ship `"coming soon"` fallback copy for a Flagship Project.
-4. **Closing Contact CTA Band**: Reusable `CopyEmailButton` paired with direct `mailto:hello@mattrmost.com` and canonical LinkedIn (`https://www.linkedin.com/in/syubban/`) links.
+4. **Closing Contact CTA Band**: Reusable `CopyEmailButton` paired with direct `mailto:mosmatter1@gmail.com` and canonical LinkedIn (`https://www.linkedin.com/in/syubban/`) links.

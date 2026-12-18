@@ -62,7 +62,7 @@ const CopyEmailButton = ({
     const baseMessage =
       nextState === 'copied'
         ? `Copied ${email} to clipboard`
-        : `Copy failed — email ${email} directly`
+        : `Copy failed. Email ${email} directly.`
 
     // Append a no-break space on consecutive identical announcements so VoiceOver re-announces.
     const nextMessage =
