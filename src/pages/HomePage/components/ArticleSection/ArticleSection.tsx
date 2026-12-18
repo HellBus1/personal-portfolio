@@ -11,16 +11,20 @@ const FEATURED_ARTICLES = getFeaturedArticles(ALL_ARTICLES, 3)
 const ArticleSection = () => {
   return (
     <section
-      className='w-full max-w-6xl mx-auto px-6 md:px-12 py-16 md:py-24 border-t border-base-content/15'
+      className='w-full max-w-6xl mx-auto px-6 md:px-12 py-16 md:py-20 border-t border-base-content/15'
       id='articles-section'
+      aria-labelledby='home-articles-heading'
     >
       {/* Section Header */}
       <div className='flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10'>
         <div>
-          <span className='text-xs font-semibold tracking-wider text-primary uppercase mb-2 block'>
+          <span className='text-xs font-mono font-semibold tracking-wider text-primary uppercase mb-2 block'>
             Technical Writing
           </span>
-          <h2 className='text-3xl sm:text-4xl font-bold font-display text-neutral-content tracking-tight'>
+          <h2
+            id='home-articles-heading'
+            className='text-3xl sm:text-4xl font-bold font-display text-neutral-content tracking-tight'
+          >
             Featured Articles
           </h2>
         </div>

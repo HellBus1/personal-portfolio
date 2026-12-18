@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CONTACT_EMAIL } from '@/constants/contact'
 import { RouteName } from '@/constants/RouteName'
 import { Link, useLocation } from 'react-router-dom'
 import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher'
@@ -105,7 +106,7 @@ const Navbar = () => {
           {/* Right CTA */}
           <div className='hidden md:flex items-center gap-3'>
             <a
-              href='mailto:hello@mattrmost.com'
+              href={`mailto:${CONTACT_EMAIL}`}
               className='inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/30 hover:bg-primary hover:text-primary-content text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
               aria-label='Contact Syubban via email'
             >
@@ -159,7 +160,7 @@ const Navbar = () => {
               })}
               <div className='pt-2 mt-1 border-t border-base-content/15'>
                 <a
-                  href='mailto:hello@mattrmost.com'
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className='flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-primary hover:bg-primary-focus text-primary-content text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
                 >
                   <IoMailOutline size={16} aria-hidden='true' />

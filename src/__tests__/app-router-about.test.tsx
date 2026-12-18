@@ -98,7 +98,7 @@ describe('App-Router About seam', () => {
     // Direct email link, canonical LinkedIn, and GitHub
     const mailtoLink = contact
       .getAllByRole('link')
-      .find((link) => link.getAttribute('href') === 'mailto:hello@mattrmost.com')
+      .find((link) => link.getAttribute('href') === 'mailto:mosmatter1@gmail.com')
     expect(mailtoLink).toBeDefined()
 
     const linkedInLink = contact
@@ -115,19 +115,19 @@ describe('App-Router About seam', () => {
     expect(githubLink).toHaveAttribute('target', '_blank')
     expect(githubLink).toHaveAttribute('rel', 'noopener noreferrer')
 
-    // One-click Copy Email copies hello@mattrmost.com and announces confirmation in a live status region
+    // One-click Copy Email copies mosmatter1@gmail.com and announces confirmation in a live status region
     const copyButton = contact.getByRole('button', { name: /copy email/i })
     expect(copyButton).toHaveAttribute('type', 'button')
 
     await user.click(copyButton)
 
     expect(writeText).toHaveBeenCalledTimes(1)
-    expect(writeText).toHaveBeenCalledWith('hello@mattrmost.com')
+    expect(writeText).toHaveBeenCalledWith('mosmatter1@gmail.com')
     expect(copyButton).not.toBeDisabled()
 
     const statusRegion = contact.getByRole('status')
     expect(statusRegion).toHaveTextContent(/copied/i)
-    expect(statusRegion).toHaveTextContent(/hello@mattrmost\.com/i)
+    expect(statusRegion).toHaveTextContent(/mosmatter1@gmail\.com/i)
     expect(copyButton).not.toContainElement(statusRegion)
   })
 

@@ -1,6 +1,6 @@
 ## Purpose & Hub Structure
 
-Production backend incidents rarely happen on the happy path — they happen when a `@Transactional` method catches or throws the wrong exception type, when concurrent requests overwrite balances under `READ_COMMITTED`, or when a containerized JVM hits stop-the-world garbage collection pauses under a tight memory limit.
+Production backend incidents rarely happen on the happy path. They happen when a `@Transactional` method catches or throws the wrong exception type, when concurrent requests overwrite balances under `READ_COMMITTED`, or when a containerized JVM hits stop-the-world garbage collection pauses under a tight memory limit.
 
 **Spring Boot Exploration** ([HellBus1/spring-playground](https://github.com/HellBus1/spring-playground)) is a modular **Java 21 + Spring Boot 3.4** engineering laboratory built to isolate, reproduce, and benchmark real backend failure modes in runnable self-contained modules. Each exploration pairs executable code and observability configs with a companion technical **Article** or LinkedIn engineering breakdown.
 
@@ -23,7 +23,7 @@ Built with **Spring Boot `3.4.5`**, **Java 21**, **Spring Data JPA**, **Undertow
 
 Inside `TransferService` and `IsolationDemoService`, each failure mode is isolated in its own method so behavior can be reproduced deterministically:
 
-- **Default Rollback vs. Partial Failure (`demonstratePartialFailure`)**: Verifies how Spring's `@Transactional` rolls back pending `Transaction` rows and balance mutations when an unchecked `RuntimeException` fires mid-transfer — and contrasts that with checked exceptions such as `InsufficientBalanceException`, which do not trigger rollback unless explicitly configured.
+- **Default Rollback vs. Partial Failure (`demonstratePartialFailure`)**: Verifies how Spring's `@Transactional` rolls back pending `Transaction` rows and balance mutations when an unchecked `RuntimeException` fires mid-transfer, contrasting that with checked exceptions such as `InsufficientBalanceException`, which do not trigger rollback unless explicitly configured.
 - **Race Conditions & Lost Updates (`unsafeTransfer`)**: Reads account balances without locking under `Isolation.READ_COMMITTED` with a simulated delay before writing directly via `updateBalanceUnsafe`, reproducing stale-read overwrites under concurrent requests.
 - **Optimistic Locking Prevention (`optimisticLockTransfer`)**: Runs under `Isolation.REPEATABLE_READ` with JPA optimistic locking (`findByAccountNumberWithOptimisticLock`), catching `OptimisticLockingFailureException` and surfacing a clean `ConcurrentModificationException` instead of silently corrupting balances.
 - **Isolation Anomaly Inspection (`getDirtyBalance`)**: Demonstrates `Isolation.READ_UNCOMMITTED` behavior alongside PostgreSQL's MVCC guarantees.
@@ -83,7 +83,7 @@ By swapping only the collector and heap flags in `docker-compose.yml` while keep
 
 ## Designing for Future Explorations
 
-Each module in `HellBus1/spring-playground` is intentionally isolated with its own Maven wrapper (`./mvnw`), `pom.xml`, Docker setup, and `README.md` so new backend topics — such as connection pool exhaustion, distributed locking, idempotency keys, or Kafka consumer backpressure — can be added as independent folders and linked directly from new LinkedIn technical posts without coupling dependencies across experiments.
+Each module in `HellBus1/spring-playground` is intentionally isolated with its own Maven wrapper (`./mvnw`), `pom.xml`, Docker setup, and `README.md` so new backend topics (such as connection pool exhaustion, distributed locking, idempotency keys, or Kafka consumer backpressure) can be added as independent folders and linked directly from new LinkedIn technical posts without coupling dependencies across experiments.
 
 - **Repository:** [HellBus1/spring-playground](https://github.com/HellBus1/spring-playground)
 - **Related Technical Articles:** Browse all curated essays on the [Articles](/articles) page.

@@ -366,8 +366,8 @@ describe('Build-output SSG seam (dist/)', () => {
     )
     assert.match(
       aboutHtml,
-      /<a\b[^>]*\bhref="mailto:hello@mattrmost\.com"/i,
-      '/about missing direct mailto:hello@mattrmost.com link'
+      /<a\b[^>]*\bhref="mailto:mosmatter1@gmail\.com"/i,
+      '/about missing direct mailto:mosmatter1@gmail.com link'
     )
     assert.match(
       aboutHtml,
@@ -448,7 +448,7 @@ describe('Build-output SSG seam (dist/)', () => {
         `${route} missing accessible breadcrumb nav`
       )
       assert.ok(
-        html.includes('mailto:hello@mattrmost.com'),
+        html.includes('mailto:mosmatter1@gmail.com'),
         `${route} missing closing Contact CTA direct email`
       )
       assert.match(
@@ -485,6 +485,86 @@ describe('Build-output SSG seam (dist/)', () => {
       combinedCss.includes('.hljs-keyword'),
       'Built CSS missing syntax-highlighting styles for rehype-highlight code blocks'
     )
+  })
+
+  it('pre-renders / with dual-audience positioning, More Shipped Work, How I Can Help, closing Contact CTA, and zero AI clichés', () => {
+    const homeHtml = readRouteHtml('/')
+
+    // Grounded positioning
+    assert.ok(homeHtml.includes('PT. SMBC Indonesia'), '/ missing PT. SMBC Indonesia positioning')
+    assert.ok(homeHtml.includes('3+ years'), '/ missing 3+ years experience positioning')
+
+    // Zero AI clichés or vanity stat boxes (allow backdrop-blur-md in nav glass)
+    assert.ok(!homeHtml.includes('animate-pulse'), '/ must not render a pulsing availability dot')
+    assert.doesNotMatch(
+      homeHtml,
+      /(?<![-\w])blur-md\b/,
+      '/ must not render a blurred avatar gradient halo'
+    )
+    assert.ok(!homeHtml.includes('scale-105'), '/ must not use scale-105 hover zoom transforms')
+    assert.ok(!homeHtml.includes('2+ Yrs'), '/ must not render stale 2+ Yrs vanity stat')
+    assert.ok(!homeHtml.includes('Projects Built'), '/ must not render vanity stat boxes')
+    assert.ok(!homeHtml.includes('syubban-fakhriya'), '/ must not contain broken LinkedIn slug')
+
+    // Crawlable links to /projects and /articles
+    assert.match(homeHtml, /<a\b[^>]*\bhref="\/projects"/i, '/ missing semantic link to /projects')
+    assert.match(homeHtml, /<a\b[^>]*\bhref="\/articles"/i, '/ missing semantic link to /articles')
+
+    // Compact "More Shipped Work" strip with direct external links
+    assert.ok(homeHtml.includes('More Shipped Work'), '/ missing More Shipped Work section')
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.digiventure\.ventfit"/i,
+      '/ missing direct Play Store link for VentFit'
+    )
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="https:\/\/github\.com\/HellBus1\/ts-react-tailwind-starter"/i,
+      '/ missing direct GitHub link for ts-react-tailwind-starter'
+    )
+
+    // "How I Can Help" 3-scope freelance section
+    assert.ok(homeHtml.includes('How I Can Help'), '/ missing How I Can Help section')
+    assert.ok(
+      homeHtml.includes('Backend &amp; Payment / API Systems'),
+      '/ missing Backend & Payment / API Systems scope'
+    )
+    assert.ok(
+      homeHtml.includes('Web Applications &amp; Interfaces'),
+      '/ missing Web Applications & Interfaces scope'
+    )
+    assert.ok(homeHtml.includes('Mobile Applications'), '/ missing Mobile Applications scope')
+
+    // Closing Contact CTA band
+    assert.ok(homeHtml.includes('id="contact-section"'), '/ missing closing Contact CTA band')
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="mailto:mosmatter1@gmail\.com"/i,
+      '/ missing direct mailto:mosmatter1@gmail.com link'
+    )
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="\/about#contact"/i,
+      '/ missing link to /about#contact in closing Contact CTA'
+    )
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="https:\/\/www\.linkedin\.com\/in\/syubban\/"/i,
+      '/ missing canonical LinkedIn link'
+    )
+
+    // Ensure no legacy hello@mattrmost.com email or em-dash AI-slop punctuation leaks into portfolio pages
+    for (const route of INDEXABLE_ROUTES) {
+      const html = readRouteHtml(route)
+      assert.ok(
+        !html.includes('hello@mattrmost.com'),
+        `${route} must use mosmatter1@gmail.com instead of hello@mattrmost.com`
+      )
+      assert.ok(
+        !html.includes('—') && !html.includes('&mdash;'),
+        `${route} must not contain em-dash (—) copy`
+      )
+    }
   })
 
   it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {
