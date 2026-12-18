@@ -41,6 +41,13 @@ function readRouteHtml(route) {
   return fs.readFileSync(filePath, 'utf-8')
 }
 
+function readCombinedCss() {
+  const assetsDir = path.join(distDir, 'assets')
+  const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'))
+  assert.ok(cssFiles.length > 0, 'Expected at least one built CSS bundle')
+  return cssFiles.map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8')).join('\n')
+}
+
 function extractMeta(html, attr, key) {
   const attrFirst = `<meta[^>]*\\b${attr}=["']${key}["'][^>]*\\bcontent=["']([^"']*)["'][^>]*>`
   const contentFirst = `<meta[^>]*\\bcontent=["']([^"']*)["'][^>]*\\b${attr}=["']${key}["'][^>]*>`
@@ -387,6 +394,99 @@ describe('Build-output SSG seam (dist/)', () => {
     )
   })
 
+  it('pre-renders all three Flagship Case Studies with verified content, expected JSON-LD types, closing Contact CTA, code styling, and zero coming soon fallback', () => {
+    const expectedCaseStudies = [
+      {
+        route: '/projects/ventnote',
+        schemaType: 'SoftwareApplication',
+        mustInclude: [
+          'Jetpack Compose',
+          'Material 3',
+          'Clean Architecture',
+          '2.95 MB',
+          'Rich Markdown Editor',
+          'Tag Manager'
+        ],
+        mustExclude: ['Android XML', '&lt; 10MB', 'Zero in production']
+      },
+      {
+        route: '/projects/investcount',
+        schemaType: 'WebApplication',
+        mustInclude: [
+          'v1.7.1',
+          '35',
+          'PPh Final',
+          'LPS',
+          'Budget Planner',
+          'https://investcount.mattrmost.com/'
+        ],
+        mustExclude: ['investtcount.mattrmost.com']
+      },
+      {
+        route: '/projects/spring-boot-exploration',
+        schemaType: 'SoftwareSourceCode',
+        mustInclude: [
+          'database-exploration',
+          'garbage-collection-exploration',
+          'https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c',
+          'https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08'
+        ],
+        mustExclude: []
+      }
+    ]
+
+    for (const { route, schemaType, mustInclude, mustExclude } of expectedCaseStudies) {
+      const html = readRouteHtml(route)
+
+      assert.doesNotMatch(
+        html,
+        /coming soon/i,
+        `${route} must not render "coming soon" fallback copy`
+      )
+      assert.ok(
+        html.includes('aria-label="Breadcrumb"'),
+        `${route} missing accessible breadcrumb nav`
+      )
+      assert.ok(
+        html.includes('mailto:hello@mattrmost.com'),
+        `${route} missing closing Contact CTA direct email`
+      )
+      assert.match(
+        html,
+        /<a\b[^>]*\bhref="https:\/\/www\.linkedin\.com\/in\/syubban\/"/i,
+        `${route} missing canonical LinkedIn link in closing CTA`
+      )
+
+      for (const expected of mustInclude) {
+        assert.ok(html.includes(expected), `${route} missing verified detail "${expected}"`)
+      }
+      for (const forbidden of mustExclude) {
+        assert.ok(
+          !html.includes(forbidden),
+          `${route} must not contain stale detail "${forbidden}"`
+        )
+      }
+
+      const [jsonLd] = extractJsonLdScripts(html)
+      const graph = jsonLd['@graph']
+      assert.ok(
+        graph.some((node) => node['@type'] === schemaType),
+        `${route} JSON-LD @graph missing ${schemaType}`
+      )
+      assert.ok(
+        graph.some((node) => node['@id'] === PERSON_ID && node['@type'] === 'Person'),
+        `${route} JSON-LD @graph missing embedded #person`
+      )
+    }
+
+    // Syntax highlighting classes emitted by rehype-highlight have matching CSS styles
+    const combinedCss = readCombinedCss()
+    assert.ok(
+      combinedCss.includes('.hljs-keyword'),
+      'Built CSS missing syntax-highlighting styles for rehype-highlight code blocks'
+    )
+  })
+
   it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {
     assert.equal(fs.existsSync(distSsrDir), false, 'Temporary dist-ssr directory should be removed')
 
@@ -443,12 +543,7 @@ describe('Build-output SSG seam (dist/)', () => {
       /<link[^>]*href=["']https:\/\/fonts\.googleapis\.com[^"']*["'][^>]*\srel=["']stylesheet["'][^>]*>/i
     )
 
-    const assetsDir = path.join(distDir, 'assets')
-    const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'))
-    assert.ok(cssFiles.length > 0, 'Expected at least one built CSS bundle')
-    const combinedCss = cssFiles
-      .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
-      .join('\n')
+    const combinedCss = readCombinedCss()
     assert.ok(!combinedCss.includes('--fallback-b1'), 'DaisyUI CSS tokens should be removed')
     assert.ok(combinedCss.includes('15 118 110'), 'Light primary WCAG AA token (#0f766e) missing')
   })
