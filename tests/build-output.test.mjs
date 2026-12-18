@@ -487,6 +487,52 @@ describe('Build-output SSG seam (dist/)', () => {
     )
   })
 
+  it('pre-renders / with dual-audience positioning, More Shipped Work, How I Can Help, closing Contact CTA, and zero AI clichés', () => {
+    const homeHtml = readRouteHtml('/')
+
+    // Grounded positioning
+    assert.ok(homeHtml.includes('PT. SMBC Indonesia'), '/ missing PT. SMBC Indonesia positioning')
+    assert.ok(homeHtml.includes('3+ years'), '/ missing 3+ years experience positioning')
+
+    // Zero AI clichés or vanity stat boxes
+    assert.ok(!homeHtml.includes('animate-pulse'), '/ must not render a pulsing availability dot')
+    assert.ok(!homeHtml.includes('blur-md'), '/ must not render a blurred avatar gradient halo')
+    assert.ok(!homeHtml.includes('scale-105'), '/ must not use scale-105 hover zoom transforms')
+    assert.ok(!homeHtml.includes('2+ Yrs'), '/ must not render stale 2+ Yrs vanity stat')
+    assert.ok(!homeHtml.includes('Projects Built'), '/ must not render vanity stat boxes')
+    assert.ok(!homeHtml.includes('syubban-fakhriya'), '/ must not contain broken LinkedIn slug')
+
+    // Compact "More Shipped Work" strip with direct external links
+    assert.ok(homeHtml.includes('More Shipped Work'), '/ missing More Shipped Work section')
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.digiventure\.ventfit"/i,
+      '/ missing direct Play Store link for VentFit'
+    )
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="https:\/\/github\.com\/HellBus1\/ts-react-tailwind-starter"/i,
+      '/ missing direct GitHub link for ts-react-tailwind-starter'
+    )
+
+    // "How I Can Help" 3-scope freelance section
+    assert.ok(homeHtml.includes('How I Can Help'), '/ missing How I Can Help section')
+
+    // Closing Contact CTA band
+    assert.ok(homeHtml.includes('id="contact-section"'), '/ missing closing Contact CTA band')
+    assert.ok(homeHtml.includes('hello@mattrmost.com'), '/ missing hello@mattrmost.com in CTA')
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="\/about#contact"/i,
+      '/ missing link to /about#contact in closing Contact CTA'
+    )
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="https:\/\/www\.linkedin\.com\/in\/syubban\/"/i,
+      '/ missing canonical LinkedIn link'
+    )
+  })
+
   it('verifies built JS/CSS asset references across all pages and cleans up dist-ssr', () => {
     assert.equal(fs.existsSync(distSsrDir), false, 'Temporary dist-ssr directory should be removed')
 

@@ -70,9 +70,9 @@ export const websiteSchema = {
 export const routeSeoRegistry: Record<string, RouteSEO> = {
   '/': {
     path: '/',
-    title: 'Syubban Fakhriya — Full-Stack Developer & Content Writer',
+    title: 'Syubban Fakhriya — Software Engineer (Java, Spring Boot, React, Kotlin)',
     description:
-      'Personal portfolio and engineering showcase of Syubban Fakhriya. Specialized in Java, Spring Boot, React, TypeScript, Kotlin, and scalable software architecture.',
+      'Portfolio of Syubban Fakhriya, a Software Engineer with 3+ years of experience at PT. SMBC Indonesia building Java/Spring Boot payment backends, React/TypeScript web apps, and Kotlin/Flutter mobile apps.',
     canonical: `${SITE_URL}/`,
     ogImage: DEFAULT_OG_IMAGE,
     ogType: 'website',
