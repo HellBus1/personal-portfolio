@@ -1,10 +1,14 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import { routes } from './routes'
+import { useMemo } from 'react'
+import { createBrowserRouter, RouteObject, RouterProvider } from 'react-router-dom'
+import { clientRoutes } from '@/routes.client'
 
-const AppRouter = createBrowserRouter([...routes])
+interface AppProps {
+  routes?: RouteObject[]
+}
 
-function App() {
-  return <RouterProvider router={AppRouter} />
+function App({ routes = clientRoutes }: AppProps) {
+  const router = useMemo(() => createBrowserRouter([...routes]), [routes])
+  return <RouterProvider router={router} />
 }
 
 export default App

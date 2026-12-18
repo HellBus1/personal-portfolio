@@ -6,6 +6,7 @@ export interface RouteSEO {
   description: string
   canonical: string
   ogImage?: string
+  ogImageAlt?: string
   ogType?: 'website' | 'article' | 'profile'
   keywords?: string[]
   schema?: Record<string, unknown>[]
@@ -18,7 +19,11 @@ export interface RouteSEO {
 
 export const SITE_URL = 'https://mattrmost.com'
 export const PERSON_ID = `${SITE_URL}/#person`
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/avatar.jpg`
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`
+export const DEFAULT_OG_IMAGE_WIDTH = 1200
+export const DEFAULT_OG_IMAGE_HEIGHT = 630
+export const DEFAULT_OG_IMAGE_ALT =
+  'Syubban Fakhriya, Software Engineer at PT. SMBC Indonesia | mattrmost.com'
 export const SITE_AUTHOR = 'Syubban Fakhriya'
 
 // Base Person Schema
@@ -29,7 +34,7 @@ export const personSchema = {
   name: 'Syubban Fakhriya',
   alternateName: 'fakrii',
   url: SITE_URL,
-  image: `${SITE_URL}/avatar.jpg`,
+  image: `${SITE_URL}/avatar.webp`,
   jobTitle: 'Software Engineer',
   worksFor: {
     '@type': 'Organization',
@@ -134,7 +139,8 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     description:
       'VentNote is an offline-first Android app built with Kotlin, Jetpack Compose, Material 3, Clean Architecture, and Room SQLite (~2.95 MB release APK, 5,000+ Play Store downloads).',
     canonical: `${SITE_URL}/projects/ventnote`,
-    ogImage: `${SITE_URL}/data/assets/projects/ventnote_banner.jpg`,
+    ogImage: `${SITE_URL}/data/assets/projects/ventnote_og.png`,
+    ogImageAlt: 'VentNote Flagship Case Study: offline-first Android note app by Syubban Fakhriya',
     ogType: 'article',
     sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
@@ -190,7 +196,9 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     description:
       'InvestCount compares 35 Indonesian bank and BPR deposit rates with 20% PPh Final tax, LPS guarantee limits, and monthly budget planning.',
     canonical: `${SITE_URL}/projects/investcount`,
-    ogImage: `${SITE_URL}/data/assets/projects/investcount_banner.png`,
+    ogImage: `${SITE_URL}/data/assets/projects/investcount_og.png`,
+    ogImageAlt:
+      'InvestCount Flagship Case Study: Indonesian deposit and rate calculator by Syubban Fakhriya',
     ogType: 'article',
     sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
@@ -233,7 +241,9 @@ export const routeSeoRegistry: Record<string, RouteSEO> = {
     description:
       'A modular Java 21 and Spring Boot 3.4 laboratory isolating @Transactional rollback and locking failure modes alongside containerized JVM garbage collector benchmarks.',
     canonical: `${SITE_URL}/projects/spring-boot-exploration`,
-    ogImage: `${SITE_URL}/data/assets/projects/springboot_exploration.jpg`,
+    ogImage: `${SITE_URL}/data/assets/projects/springboot_exploration_og.png`,
+    ogImageAlt:
+      'Spring Boot Exploration Flagship Case Study: Java 21 transactions and JVM GC lab by Syubban Fakhriya',
     ogType: 'article',
     sitemap: { priority: '0.8', changefreq: 'monthly' },
     keywords: [
@@ -375,6 +385,9 @@ export interface ResolvedRouteHead {
   author: string
   canonical: string
   ogImage: string
+  ogImageWidth: number
+  ogImageHeight: number
+  ogImageAlt: string
   ogType: 'website' | 'article' | 'profile'
   keywords: string[]
   robots: 'index, follow' | 'noindex, follow'
@@ -443,6 +456,9 @@ export function resolveRouteHead(
     author: SITE_AUTHOR,
     canonical: normalizeCanonicalUrl(seo.canonical),
     ogImage: seo.ogImage || DEFAULT_OG_IMAGE,
+    ogImageWidth: DEFAULT_OG_IMAGE_WIDTH,
+    ogImageHeight: DEFAULT_OG_IMAGE_HEIGHT,
+    ogImageAlt: seo.ogImageAlt || DEFAULT_OG_IMAGE_ALT,
     ogType: seo.ogType || 'website',
     keywords: seo.keywords ? [...seo.keywords] : [],
     robots: seo.noindex || hasRefParam ? 'noindex, follow' : 'index, follow',

@@ -6,9 +6,14 @@ import { getStackIcon } from '@/theme'
 interface ProjectItemProps {
   project: Project
   variant?: 'default' | 'lead'
+  priority?: boolean
 }
 
-const FlagshipProjectCard = ({ project, variant = 'default' }: ProjectItemProps) => {
+const FlagshipProjectCard = ({
+  project,
+  variant = 'default',
+  priority = false
+}: ProjectItemProps) => {
   const caseStudyPath = getCaseStudyPath(project.id)
   const hasSeparateSource = Boolean(project.project_link && project.project_link !== project.path)
   const isLead = variant === 'lead'
@@ -36,8 +41,12 @@ const FlagshipProjectCard = ({ project, variant = 'default' }: ProjectItemProps)
           <img
             src={project.banner}
             alt=''
+            width={project.bannerWidth}
+            height={project.bannerHeight}
             className='w-full h-full object-cover transition-opacity duration-200 group-hover:opacity-95'
-            loading='lazy'
+            loading={priority ? 'eager' : 'lazy'}
+            decoding='async'
+            fetchpriority={priority ? 'high' : undefined}
           />
         </Link>
 
@@ -151,8 +160,11 @@ const CompactProjectCard = ({ project }: ProjectItemProps) => {
         <img
           src={project.banner}
           alt=''
+          width={project.bannerWidth}
+          height={project.bannerHeight}
           className='w-full h-full object-cover transition-opacity duration-200 group-hover:opacity-95'
           loading='lazy'
+          decoding='async'
         />
       </a>
 
@@ -223,9 +235,9 @@ const CompactProjectCard = ({ project }: ProjectItemProps) => {
   )
 }
 
-const ProjectItem = ({ project, variant = 'default' }: ProjectItemProps) =>
+const ProjectItem = ({ project, variant = 'default', priority = false }: ProjectItemProps) =>
   project.hasCaseStudy ? (
-    <FlagshipProjectCard project={project} variant={variant} />
+    <FlagshipProjectCard project={project} variant={variant} priority={priority} />
   ) : (
     <CompactProjectCard project={project} />
   )

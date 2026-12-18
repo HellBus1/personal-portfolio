@@ -651,4 +651,287 @@ describe('Build-output SSG seam (dist/)', () => {
       )
     }
   })
+
+  it('ships lightweight SVG + generated PNG favicons and zero broken local icon/manifest references', () => {
+    function readPngDimensions(filePath) {
+      const buf = fs.readFileSync(filePath)
+      assert.equal(
+        buf.subarray(0, 8).toString('hex'),
+        '89504e470d0a1a0a',
+        `${filePath} is not a PNG`
+      )
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
+    }
+
+    const svgIconPath = path.join(distDir, 'favicon.svg')
+    assert.ok(fs.existsSync(svgIconPath), 'Expected dist/favicon.svg outside immutable /assets/')
+    assert.ok(
+      fs.statSync(svgIconPath).size <= 10 * 1024,
+      `SVG favicon exceeded 10 KB budget (${fs.statSync(svgIconPath).size} bytes)`
+    )
+    assert.equal(
+      fs.existsSync(path.join(distDir, 'assets', 'web_icon.svg')),
+      false,
+      'Legacy unhashed dist/assets/web_icon.svg must be removed'
+    )
+
+    const requiredIcons = [
+      { file: 'favicon-16x16.png', width: 16, height: 16 },
+      { file: 'favicon-32x32.png', width: 32, height: 32 },
+      { file: 'apple-touch-icon.png', width: 180, height: 180 },
+      { file: 'android-chrome-192x192.png', width: 192, height: 192 },
+      { file: 'android-chrome-512x512.png', width: 512, height: 512 }
+    ]
+    for (const { file, width, height } of requiredIcons) {
+      const iconPath = path.join(distDir, file)
+      assert.ok(fs.existsSync(iconPath), `Missing generated favicon ${file}`)
+      assert.deepEqual(
+        readPngDimensions(iconPath),
+        { width, height },
+        `Wrong dimensions for ${file}`
+      )
+    }
+
+    const manifestPath = path.join(distDir, 'site.webmanifest')
+    assert.ok(fs.existsSync(manifestPath), 'Missing dist/site.webmanifest')
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'))
+    assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 4)
+    for (const icon of manifest.icons) {
+      const target = path.join(distDir, icon.src.replace(/^\//, ''))
+      assert.ok(fs.existsSync(target), `Webmanifest icon missing in dist/: ${icon.src}`)
+    }
+
+    const homeHtml = readRouteHtml('/')
+    const iconLinks = [
+      ...homeHtml.matchAll(
+        /<link[^>]*rel=["'](?:icon|apple-touch-icon|manifest)["'][^>]*href=["'](\/[^"']+)["'][^>]*>/gi
+      )
+    ].map((m) => m[1])
+    assert.ok(iconLinks.length >= 5, 'Expected favicon + manifest links in <head>')
+    for (const href of iconLinks) {
+      const target = path.join(distDir, href.replace(/^\//, ''))
+      assert.ok(fs.existsSync(target), `Broken <head> icon/manifest link: ${href}`)
+    }
+  })
+
+  it('ships dedicated 1200x630 Open Graph PNGs with explicit og:image:width, og:image:height, and og:image:alt across all pages including 404', () => {
+    function readPngDimensions(filePath) {
+      const buf = fs.readFileSync(filePath)
+      assert.equal(
+        buf.subarray(0, 8).toString('hex'),
+        '89504e470d0a1a0a',
+        `${filePath} is not a PNG`
+      )
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
+    }
+
+    const defaultOgPath = path.join(distDir, 'og-image.png')
+    assert.ok(fs.existsSync(defaultOgPath), 'Missing dist/og-image.png')
+    assert.deepEqual(readPngDimensions(defaultOgPath), { width: 1200, height: 630 })
+
+    const htmlPages = [
+      ...ALL_ROUTES.map((route) => ({ label: route, html: readRouteHtml(route) })),
+      { label: '/404.html', html: fs.readFileSync(path.join(distDir, '404.html'), 'utf-8') }
+    ]
+
+    for (const { label, html } of htmlPages) {
+      const ogImage = extractMeta(html, 'property', 'og:image')
+      assert.ok(ogImage && ogImage.startsWith(`${SITE_URL}/`), `Invalid og:image on ${label}`)
+      assert.ok(
+        !ogImage.includes('avatar.jpg'),
+        `${label} must not use square avatar.jpg for og:image`
+      )
+
+      const localOgPath = path.join(distDir, ogImage.slice(SITE_URL.length + 1))
+      assert.ok(fs.existsSync(localOgPath), `og:image asset missing in dist/: ${ogImage}`)
+      assert.deepEqual(
+        readPngDimensions(localOgPath),
+        { width: 1200, height: 630 },
+        `og:image on ${label} must be 1200x630`
+      )
+
+      assert.equal(
+        extractMeta(html, 'property', 'og:image:width'),
+        '1200',
+        `Wrong og:image:width on ${label}`
+      )
+      assert.equal(
+        extractMeta(html, 'property', 'og:image:height'),
+        '630',
+        `Wrong og:image:height on ${label}`
+      )
+      const ogAlt = extractMeta(html, 'property', 'og:image:alt')
+      assert.ok(ogAlt && ogAlt.trim().length > 0, `Missing og:image:alt on ${label}`)
+    }
+  })
+
+  it('serves optimized WebP media within size budgets with explicit width, height, decoding, LCP fetchpriority, and zero orphan dist media', () => {
+    function assertValidWebp(filePath, maxBytes) {
+      assert.ok(fs.existsSync(filePath), `Missing WebP asset: ${filePath}`)
+      const buf = fs.readFileSync(filePath)
+      assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `${filePath} is not valid WebP`)
+      assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `${filePath} is not valid WebP`)
+      assert.ok(
+        buf.length <= maxBytes,
+        `${filePath} exceeded ${maxBytes} byte budget (${buf.length} bytes)`
+      )
+    }
+
+    assert.equal(
+      fs.existsSync(path.join(distDir, 'data/assets/projects/sasrabahu_banner.png')),
+      false,
+      'Orphan sasrabahu_banner.png must not appear in dist/'
+    )
+    assertValidWebp(path.join(distDir, 'avatar.webp'), 60 * 1024)
+
+    const projectAssetFiles = fs.readdirSync(path.join(distDir, 'data/assets/projects'))
+    const projectWebps = projectAssetFiles.filter((f) => f.endsWith('.webp'))
+    assert.equal(projectWebps.length, 5, 'Expected 5 optimized WebP project banners')
+    for (const file of projectWebps) {
+      assertValidWebp(path.join(distDir, 'data/assets/projects', file), 160 * 1024)
+    }
+
+    const articleAssetFiles = fs.readdirSync(path.join(distDir, 'data/assets/articles'))
+    assert.ok(
+      articleAssetFiles.every((f) => f.endsWith('.webp')),
+      `All article thumbnails must be .webp, found: ${articleAssetFiles.join(', ')}`
+    )
+    for (const file of articleAssetFiles) {
+      assertValidWebp(path.join(distDir, 'data/assets/articles', file), 100 * 1024)
+    }
+
+    const referencedImgPaths = new Set()
+    for (const route of ALL_ROUTES) {
+      const html = readRouteHtml(route)
+      const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0])
+      for (const tag of imgTags) {
+        assert.match(tag, /\bwidth=["']\d+["']/i, `<img> missing numeric width on ${route}: ${tag}`)
+        assert.match(
+          tag,
+          /\bheight=["']\d+["']/i,
+          `<img> missing numeric height on ${route}: ${tag}`
+        )
+        assert.match(
+          tag,
+          /\bdecoding=["']async["']/i,
+          `<img> missing decoding="async" on ${route}: ${tag}`
+        )
+        const srcMatch = tag.match(/\bsrc=["'](\/[^"']+)["']/i)
+        if (srcMatch) {
+          referencedImgPaths.add(srcMatch[1])
+          const target = path.join(distDir, srcMatch[1].replace(/^\//, ''))
+          assert.ok(fs.existsSync(target), `Broken <img> src on ${route}: ${srcMatch[1]}`)
+        }
+      }
+    }
+
+    for (const file of projectWebps) {
+      assert.ok(
+        referencedImgPaths.has(`/data/assets/projects/${file}`),
+        `Unreferenced orphan project banner in dist/: ${file}`
+      )
+    }
+    for (const file of articleAssetFiles) {
+      assert.ok(
+        referencedImgPaths.has(`/data/assets/articles/${file}`),
+        `Unreferenced orphan article thumbnail in dist/: ${file}`
+      )
+    }
+
+    for (const lcpRoute of INDEXABLE_ROUTES) {
+      const html = readRouteHtml(lcpRoute)
+      assert.match(
+        html,
+        /<img\b[^>]*\bfetchpriority=["']high["'][^>]*>/i,
+        `${lcpRoute} missing fetchpriority="high" on above-the-fold LCP image`
+      )
+    }
+  })
+
+  it('code-splits Legal Pages into separate client chunks without breaking synchronous SSR', () => {
+    const assetsDir = path.join(distDir, 'assets')
+    const jsFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.js'))
+
+    const homeHtml = readRouteHtml('/')
+    const entryMatch = homeHtml.match(
+      /<script[^>]*type=["']module["'][^>]*src=["'](\/assets\/[^"']+\.js)["']/i
+    )
+    assert.ok(entryMatch, 'Missing module entry script in dist/index.html')
+    const entryFileName = path.basename(entryMatch[1])
+    const nonEntryJsFiles = jsFiles.filter((file) => file !== entryFileName)
+    assert.ok(
+      nonEntryJsFiles.length >= 3,
+      `Expected >= 3 separate code-split chunks alongside ${entryFileName}, found: ${nonEntryJsFiles.join(', ')}`
+    )
+
+    const entryBundle = fs.readFileSync(path.join(assetsDir, entryFileName), 'utf-8')
+    const splitBundlesCombined = nonEntryJsFiles
+      .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
+      .join('\n')
+
+    const legalMarkers = [
+      'Use of Your Personal Data',
+      'DigiVenture built the',
+      'March 26, 2023',
+      'June 04, 2023'
+    ]
+    for (const marker of legalMarkers) {
+      assert.ok(
+        !entryBundle.includes(marker),
+        `Main client entry bundle should not inline code-split Legal Page copy: "${marker}"`
+      )
+      assert.ok(
+        splitBundlesCombined.includes(marker),
+        `Expected code-split client chunks to contain Legal Page copy: "${marker}"`
+      )
+    }
+  })
+
+  it('ships Cloudflare Pages _headers with immutable asset/font caching and baseline security headers', () => {
+    const headersPath = path.join(distDir, '_headers')
+    assert.ok(fs.existsSync(headersPath), 'Expected dist/_headers to exist')
+    const headers = fs.readFileSync(headersPath, 'utf-8')
+
+    assert.match(headers, /X-Content-Type-Options:\s*nosniff/i)
+    assert.match(headers, /Referrer-Policy:\s*strict-origin-when-cross-origin/i)
+    assert.match(headers, /X-Frame-Options:\s*DENY/i)
+    assert.match(
+      headers,
+      /^\/assets\/\*\s*\n\s*Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/m
+    )
+    assert.match(
+      headers,
+      /^\/fonts\/\*\s*\n\s*Cache-Control:\s*public,\s*max-age=31536000,\s*immutable/m
+    )
+  })
+
+  it('ships accurate llms.txt and llms-full.txt matching final positioning, canonical links, and curated content', () => {
+    for (const file of ['llms.txt', 'llms-full.txt']) {
+      const content = fs.readFileSync(path.join(distDir, file), 'utf-8')
+      assert.ok(content.includes('3+ years'), `${file} missing 3+ years experience`)
+      assert.ok(content.includes('PT. SMBC Indonesia'), `${file} missing PT. SMBC Indonesia`)
+      assert.ok(
+        content.includes('https://www.linkedin.com/in/syubban/'),
+        `${file} missing canonical LinkedIn URL`
+      )
+      assert.ok(content.includes('mosmatter1@gmail.com'), `${file} missing canonical email`)
+      assert.ok(
+        !content.includes('hello@mattrmost.com'),
+        `${file} must not use hello@mattrmost.com`
+      )
+      assert.ok(
+        !content.includes('Boost Your Productivity with ChatGPT'),
+        `${file} must not mention removed ChatGPT post`
+      )
+      assert.ok(
+        !content.includes('/projects/ventfit'),
+        `${file} must not link to retired /projects/ventfit`
+      )
+      assert.ok(
+        !content.includes('/projects/react-tailwind-starter'),
+        `${file} must not link to retired /projects/react-tailwind-starter`
+      )
+      assert.ok(!content.includes('—'), `${file} must not contain em-dash prose`)
+    }
+  })
 })

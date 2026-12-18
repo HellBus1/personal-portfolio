@@ -2,9 +2,17 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { hydrateRoot } from 'react-dom/client'
 import ReactDOMServer from 'react-dom/server'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import { createMemoryRouter, RouteObject, RouterProvider } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '@/routes'
+import { clientRoutes, resolveClientRoutes } from '@/routes.client'
+
+function collectRoutePaths(table: RouteObject[]): string[] {
+  return table.flatMap((route) => [
+    ...(route.path ? [route.path] : []),
+    ...(route.children ? collectRoutePaths(route.children) : [])
+  ])
+}
 
 function renderAtRoute(initialEntries: string[]) {
   const router = createMemoryRouter(routes, { initialEntries })
@@ -109,6 +117,48 @@ describe('App-Router shell, theme, and Legal Pages seam', () => {
       expect(emailLinks.length).toBeGreaterThanOrEqual(1)
       expect(emailLinks[0]).toHaveAttribute('href', 'mailto:mosmatter1@gmail.com')
       unmount()
+    }
+  })
+
+  it('keeps clientRoutes in parity with SSR routes and hydrates pre-rendered code-split Legal Pages without mismatch', async () => {
+    expect(collectRoutePaths(clientRoutes)).toEqual(collectRoutePaths(routes))
+
+    const targetPath = '/ventnote-privacy-policy'
+    const ssrRouter = createMemoryRouter(routes, { initialEntries: [targetPath] })
+    const ssrHtml = ReactDOMServer.renderToString(<RouterProvider router={ssrRouter} />)
+    expect(ssrHtml).toContain('VentNote Privacy Policy')
+
+    const container = document.createElement('div')
+    container.innerHTML = ssrHtml
+    document.body.appendChild(container)
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const resolvedRoutes = await resolveClientRoutes(targetPath)
+    const clientRouter = createMemoryRouter(resolvedRoutes, { initialEntries: [targetPath] })
+    let root: ReturnType<typeof hydrateRoot> | null = null
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <RouterProvider router={clientRouter} />)
+      })
+
+      const hydrationErrors = errorSpy.mock.calls.filter((args) =>
+        args.some(
+          (arg) => typeof arg === 'string' && /hydrat|did not match|HydrateFallback/i.test(arg)
+        )
+      )
+      expect(hydrationErrors).toHaveLength(0)
+      expect(
+        screen.getByRole('heading', { level: 1, name: /^privacy policy$/i })
+      ).toBeInTheDocument()
+      expect(screen.getByText(/VentNote App • Effective March 26, 2023/)).toBeInTheDocument()
+    } finally {
+      errorSpy.mockRestore()
+      if (root) {
+        await act(async () => {
+          root?.unmount()
+        })
+      }
+      container.remove()
     }
   })
 })

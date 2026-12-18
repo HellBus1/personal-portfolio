@@ -208,8 +208,12 @@ const ProjectDetailPage = () => {
             <img
               src={project.banner}
               alt={`${project.name} Case Study banner`}
+              width={project.bannerWidth}
+              height={project.bannerHeight}
               className='w-full h-auto object-cover'
               loading='eager'
+              decoding='async'
+              fetchpriority='high'
             />
           </figure>
         </header>

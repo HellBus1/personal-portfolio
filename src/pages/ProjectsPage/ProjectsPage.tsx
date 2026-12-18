@@ -218,8 +218,8 @@ const ProjectsPage = () => {
                   </p>
                 </div>
                 <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-                  {CASE_STUDY_PROJECTS.map((project) => (
-                    <ProjectItem key={project.id} project={project} />
+                  {CASE_STUDY_PROJECTS.map((project, index) => (
+                    <ProjectItem key={project.id} project={project} priority={index === 0} />
                   ))}
                 </div>
               </section>

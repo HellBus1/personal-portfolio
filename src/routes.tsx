@@ -1,48 +1,15 @@
 import { RouteObject } from 'react-router-dom'
-import HomePage from '@/pages/HomePage/HomePage'
-import Root from '@/pages/Root'
-import AboutPage from '@/pages/AboutPage/AboutPage'
-import { RouteName } from './constants/RouteName'
-import ProjectsPage from './pages/ProjectsPage/ProjectsPage'
-import ProjectDetailPage from './pages/ProjectDetailPage/ProjectDetailPage'
-import NotFoundPage from './pages/NotFoundPage/NotFoundPage'
-import ArticlesPage from './pages/ArticlesPage/ArticlesPage'
-import VentNotePage from '@/pages/LegalPages/VentNote/VentNotePage'
+import { RouteName } from '@/constants/RouteName'
 import OauthPage from '@/pages/LegalPages/VentNote/OauthPage'
 import VentFitPage from '@/pages/LegalPages/VentFit/VentFitPage'
+import VentNotePage from '@/pages/LegalPages/VentNote/VentNotePage'
+import { portfolioRoutes } from '@/routes.portfolio'
 
+/**
+ * Synchronous route table used by SSR pre-rendering (`src/entry-server.tsx`) and tests.
+ */
 export const routes: RouteObject[] = [
-  {
-    path: RouteName.HOME,
-    element: <Root />,
-    children: [
-      {
-        path: RouteName.HOME,
-        element: <HomePage />
-      },
-      {
-        path: RouteName.PROJECTS,
-        element: <ProjectsPage />
-      },
-      {
-        path: '/projects/:projectId',
-        element: <ProjectDetailPage />
-      },
-
-      {
-        path: RouteName.ARTICLES,
-        element: <ArticlesPage />
-      },
-      {
-        path: RouteName.ABOUT,
-        element: <AboutPage />
-      },
-      {
-        path: '*',
-        element: <NotFoundPage />
-      }
-    ]
-  },
+  ...portfolioRoutes,
   {
     path: RouteName.VENTNOTE_PRIVACY_POLICY,
     element: <VentNotePage />

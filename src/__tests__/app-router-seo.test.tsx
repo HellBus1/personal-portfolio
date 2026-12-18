@@ -81,7 +81,16 @@ describe('App-Router SEO seam', () => {
     await waitFor(() => {
       expect(
         document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')
-      ).toBe('https://mattrmost.com/data/assets/projects/ventnote_banner.jpg')
+      ).toBe('https://mattrmost.com/data/assets/projects/ventnote_og.png')
+      expect(
+        document.head.querySelector('meta[property="og:image:width"]')?.getAttribute('content')
+      ).toBe('1200')
+      expect(
+        document.head.querySelector('meta[property="og:image:height"]')?.getAttribute('content')
+      ).toBe('630')
+      expect(
+        document.head.querySelector('meta[property="og:image:alt"]')?.getAttribute('content')
+      ).toContain('VentNote')
       expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
         'index, follow'
       )
@@ -96,10 +105,16 @@ describe('App-Router SEO seam', () => {
       )
       expect(
         document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')
-      ).toBe('https://mattrmost.com/avatar.jpg')
+      ).toBe('https://mattrmost.com/og-image.png')
       expect(
         document.head.querySelector('meta[name="twitter:image"]')?.getAttribute('content')
-      ).toBe('https://mattrmost.com/avatar.jpg')
+      ).toBe('https://mattrmost.com/og-image.png')
+      expect(
+        document.head.querySelector('meta[property="og:image:width"]')?.getAttribute('content')
+      ).toBe('1200')
+      expect(
+        document.head.querySelector('meta[property="og:image:height"]')?.getAttribute('content')
+      ).toBe('630')
       expect(document.head.querySelector('meta[name="keywords"]')).toBeNull()
       expect(getJsonLdScripts()).toHaveLength(0)
     })

@@ -70,10 +70,14 @@ const OverviewSection = () => {
       <div className='flex-shrink-0'>
         <div className='w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden border border-base-content/15 bg-base-200 p-1'>
           <img
-            src='/avatar.jpg'
+            src='/avatar.webp'
             alt='Syubban Fakhriya'
+            width={512}
+            height={512}
             className='w-full h-full object-cover rounded-xl'
             loading='eager'
+            decoding='async'
+            fetchpriority='high'
           />
         </div>
       </div>

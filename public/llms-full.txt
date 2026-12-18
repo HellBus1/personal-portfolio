@@ -1,62 +1,71 @@
-# Syubban Fakhriya — Full Knowledge Bundle (llms-full.txt)
+# Syubban Fakhriya | Full Knowledge Bundle (llms-full.txt)
 
 ## Biographical Overview
-Syubban Fakhriya is a Software Engineer based in Indonesia with 2+ years of production experience building high-performance systems and intuitive user interfaces. Currently working at PT. SMBC Indonesia, Syubban specializes in enterprise Java, Spring Boot, React, TypeScript, Kotlin, and Flutter.
+Syubban Fakhriya is a Software Engineer based in Jakarta, Indonesia (UTC+7) with 3+ years of production experience. At PT. SMBC Indonesia (2023 to Present), Syubban builds and maintains mission-critical digital payment services and Java/Spring Boot microservices for enterprise banking transactions. Outside enterprise backend engineering, Syubban ships full-stack React and TypeScript web applications, offline-first Android and Flutter mobile apps, and technical Articles on Medium. Syubban is available for select freelance engagements and senior software engineering roles.
+
+## How I Can Help (Freelance & Collaboration Scopes)
+1. **Backend & Payment / API Systems**: Designing and stabilizing Java and Spring Boot microservices, REST APIs, database transaction boundaries, SQL query performance, and JVM GC tuning for financial or data-critical workloads.
+2. **Web Applications & Interfaces**: Building fast, accessible React and TypeScript web applications, interactive financial calculators, and statically pre-rendered sites with WCAG AA dark and light themes.
+3. **Mobile Applications**: Shipping offline-first native Android apps (Kotlin, Jetpack Compose, Room SQLite) and cross-platform Flutter utilities engineered for small release footprints and clean architecture.
 
 ## Core Competencies & Tech Stack
-- **Backend**: Java 17/21, Spring Boot, Spring Data JPA, Spring Security, Hibernate, Microservices, RESTful APIs, PostgreSQL, MySQL.
-- **Frontend**: React 18, TypeScript, Tailwind CSS, DaisyUI, Vite, HTML5/CSS3.
-- **Mobile**: Android (Native Kotlin, Jetpack Compose, Room DB, Hilt, Coroutines, Flow), Flutter (Dart, Provider/Bloc).
-- **DevOps & Infrastructure**: Docker, Git, CI/CD, Cloudflare Pages, Nginx.
+- **Backend & Data**: Java 21, Spring Boot 3.4, Spring Data JPA, Hibernate, PostgreSQL, SQL, Node.js, Undertow, Micrometer, Prometheus, Grafana.
+- **Frontend & Web**: React 18, TypeScript, Tailwind CSS, Vite, MDX, custom zero-dependency Vite SSR/SSG pre-rendering.
+- **Mobile Development**: Kotlin, Jetpack Compose, Material 3, Room SQLite, Dagger Hilt, Coroutines & Flow, Jetpack Glance, Flutter, Dart.
+- **Tooling & Delivery**: Git, Docker, Cloudflare Pages, Figma.
 
-## Projects & Case Studies
+## Flagship Projects (With Full Case Studies)
 
 ### 1. VentNote (Android Application)
-- **URL**: https://mattrmost.com/projects/ventnote
-- **Play Store**: https://play.google.com/store/apps/details?id=com.digiventure.ventnote
-- **Tech Stack**: Kotlin, Android Studio, Room SQLite Database, MVVM Architecture, Coroutines, Flow, Hilt.
-- **Description**: An offline-first, privacy-focused note-taking application designed for emotional expression and fast text capture. Zero advertisements, no forced accounts, and local device storage.
-- **Metrics**: 5,000+ downloads on Google Play Store with a 3.4-star rating across 92+ reviews.
+- **Case Study**: https://mattrmost.com/projects/ventnote
+- **Source**: https://github.com/HellBus1/VentNote
+- **Google Play**: https://play.google.com/store/apps/details?id=com.digiventure.ventnote
+- **Tech Stack**: Kotlin 2.2, Jetpack Compose, Material 3, Clean Architecture + MVVM + UDF, Room SQLite, Dagger Hilt, Coroutines/Flow, DataStore, Jetpack Glance, Google Drive REST API v3 (`appDataFolder`).
+- **Summary**: Offline-first, ad-free Android note app with a custom Rich Markdown Editor (`RichTextState`, `MarkdownParser`), Smart Tags and Custom Tag Manager (12 curated colors, cascading deletes), pinning, linear and staggered-grid views, optional private Google Drive backup, and a ~2.95 MB R8-minified release APK.
+- **Adoption**: 5,000+ downloads on Google Play (3.4 rating across 92 reviews).
 
-### 2. VentFit (Mobile Application)
-- **URL**: https://mattrmost.com/projects/ventfit
-- **Play Store**: https://play.google.com/store/apps/details?id=com.digiventure.ventfit
-- **Tech Stack**: Flutter, Dart, Material Design.
-- **Description**: Health and fitness tracker featuring an interactive BMI Calculator and personal wellness statistics.
+### 2. InvestCount (Financial Web Application)
+- **Case Study**: https://mattrmost.com/projects/investcount
+- **Live App**: https://investcount.mattrmost.com/
+- **Source**: https://github.com/HellBus1/InvestCount
+- **Tech Stack**: React 18, TypeScript 5, Vite 6, Tailwind CSS, Recharts, MDX 3, Jest 29, custom Vite SSR/SSG pre-rendering on Cloudflare Pages.
+- **Summary**: Independent Indonesian deposit calculator (v1.7.1) comparing 35 audited bank and BPR deposit products (21 digital banks, 7 conventional banks, 7 BPRs) with exact 30/365 math, 20% PPh Final tax rules, live LPS deposit guarantee thresholds, an accessible native `<dialog>` ARO+ compounding simulator, a monthly budget planner, and 6 educational MDX guides.
 
-### 3. InvestCount (Financial Web Utility)
-- **URL**: https://mattrmost.com/projects/investcount
-- **Live Demo**: https://investcount.mattrmost.com/
-- **Tech Stack**: React, TypeScript, Tailwind CSS, DaisyUI, Vite.
-- **Description**: A comprehensive financial calculator for estimating fixed deposit interest, net yield after tax deductions (PPh), and compounding wealth scenarios.
+### 3. Spring Boot Exploration (Modular Engineering Laboratory)
+- **Case Study**: https://mattrmost.com/projects/spring-boot-exploration
+- **Source**: https://github.com/HellBus1/spring-playground
+- **Tech Stack**: Java 21, Spring Boot 3.4, Spring Data JPA, PostgreSQL 15, Undertow, Docker Compose, Micrometer, Prometheus v3, Grafana 11, JasperReports.
+- **Summary**: Modular backend laboratory isolating production failure modes in standalone runnable modules: `database-exploration` (`@Transactional` rollback semantics, race conditions under `READ_COMMITTED`, optimistic locking under `REPEATABLE_READ`) and `garbage-collection-exploration` (JVM GC pause latency benchmarks under strict 700 MB RAM / 0.5 vCPU container limits).
 
-### 4. Spring Boot Exploration (Engineering Repository)
-- **URL**: https://mattrmost.com/projects/spring-boot-exploration
-- **GitHub**: https://github.com/HellBus1/spring-playground
-- **Tech Stack**: Java, Spring Boot, Spring Data JPA, H2/PostgreSQL.
-- **Description**: A reference repository documenting enterprise architecture best practices, database transaction isolation, garbage collection tuning, and API design.
+## More Shipped Work (Lightweight Projects)
 
-### 5. React Tailwind Starter (Boilerplate Template)
-- **URL**: https://mattrmost.com/projects/react-tailwind-starter
-- **GitHub**: https://github.com/HellBus1/ts-react-tailwind-starter
-- **Tech Stack**: React, TypeScript, Vite, Tailwind CSS, DaisyUI.
-- **Description**: Developer starter template with pre-configured routing, linting, formatting, and responsive theme switcher.
+### 4. VentFit (Flutter Mobile App)
+- **Google Play**: https://play.google.com/store/apps/details?id=com.digiventure.ventfit
+- **Source**: https://github.com/HellBus1/VentFit
+- **Tech Stack**: Flutter, Dart, Android.
+- **Summary**: Cross-platform Flutter BMI calculator and personal health tracking utility published on Google Play.
 
-## Technical Publications & Articles
-Published on Medium (https://medium.com/@fakrii):
-1. **Transactional: What Happens When the Process Fails?**
-   - Focus: Deep dive into Spring transaction propagation, isolation levels, rollback triggers, and relational database integrity during execution failure.
-2. **Choosing a Garbage Collector in Spring Boot Effectively for Maximum Performance to Prevent Downtime**
-   - Focus: Comparative analysis of G1GC, ZGC, and ParallelGC in high-throughput JVM environments to prevent latency spikes and Stop-The-World pauses.
-3. **Boost Your Productivity with ChatGPT — The Ultimate Tool for Efficiency**
-   - Focus: Practical developer workflows, prompt structures, and automation techniques using LLMs for code refactoring and technical problem-solving.
-4. **React Native vs Flutter: Which Framework Reigns Supreme in Multiplatform Mobile Development?**
-   - Focus: Architecture, bridge overhead, render engine differences, and developer velocity trade-offs between Flutter and React Native.
+### 5. ts-react-tailwind-starter (Web Starter Boilerplate)
+- **Source**: https://github.com/HellBus1/ts-react-tailwind-starter
+- **Tech Stack**: React 18, TypeScript, Vite, Tailwind CSS.
+- **Summary**: Opinionated starter boilerplate used to bootstrap production web applications such as InvestCount.
+
+## Curated Technical Articles
+Published on Medium (https://medium.com/@fakrii) and indexed at https://mattrmost.com/articles:
+1. **Transactional: What Happens When the Process Fails?** (Jun 30, 2025, 10 min read)
+   - URL: https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c
+   - Focus: Spring `@Transactional` rollback behavior, checked vs unchecked exceptions, locking, and relational database integrity on failure.
+2. **Choosing a Garbage Collector in Spring Boot Effectively for Maximum Performance to Prevent Downtime** (Jan 12, 2025, 13 min read)
+   - URL: https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08
+   - Focus: Comparing JVM garbage collectors and container memory tuning in Spring Boot services using Prometheus and Grafana.
+3. **React Native vs Flutter: Which Framework Reigns Supreme in Multiplatform Mobile Development?** (Apr 27, 2023, 8 min read)
+   - URL: https://fakrii.medium.com/react-native-vs-flutter-which-framework-reigns-supreme-in-multiplatform-mobile-development-8de6ec12cf60
+   - Focus: Architectural, rendering engine, and developer-ergonomics comparison of Flutter and React Native.
 
 ## Contact & Social Channels
 - Website: https://mattrmost.com
-- Email: hello@mattrmost.com
+- Email: mosmatter1@gmail.com
+- LinkedIn: https://www.linkedin.com/in/syubban/
 - GitHub: https://github.com/HellBus1
-- LinkedIn: https://linkedin.com/in/syubban
 - Medium: https://medium.com/@fakrii
 - Instagram: https://instagram.com/mattr.most

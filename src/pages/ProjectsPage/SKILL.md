@@ -21,7 +21,9 @@ All **Projects** live in `src/data/projects.json` matching `Project` in `src/mod
 - `id`: unique kebab-case slug
 - `name`: display title
 - `shortDescription`: 1–2 grounded sentences
-- `banner`: image URL path
+- `banner`: optimized WebP image URL path
+- `bannerWidth`: intrinsic pixel width (number)
+- `bannerHeight`: intrinsic pixel height (number)
 - `project_link`: source repository URL
 - `path`: primary live/store/repo URL
 - `stacks`: normalized lowercase stack keys
