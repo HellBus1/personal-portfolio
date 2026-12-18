@@ -1,27 +1,35 @@
-# Syubban Fakhriya — Full-Stack Developer & Software Engineer
+# Syubban Fakhriya | Software Engineer
 
-> Personal portfolio, production projects, and technical publications by Syubban Fakhriya.
+> Personal engineering portfolio, Flagship Case Studies, shipped Projects, and curated technical Articles by Syubban Fakhriya.
 
 ## Core Summary
 - Name: Syubban Fakhriya (fakrii)
-- Title: Software Engineer & Full-Stack Developer
-- Current Company: PT. SMBC Indonesia
-- Location: Indonesia
-- Specializations: Java, Spring Boot, React, TypeScript, Kotlin, Flutter, Microservices, Scalable Systems
+- Role: Software Engineer at PT. SMBC Indonesia (3+ years of experience)
+- Location: Jakarta, Indonesia (UTC+7), remote-friendly
+- Availability: Open for select freelance engagements and senior software engineering roles
+- Specializations: Java, Spring Boot, JPA/Hibernate, PostgreSQL, React, TypeScript, Tailwind CSS, Vite, Kotlin, Jetpack Compose, Room SQLite, Flutter
 - Website: https://mattrmost.com
+- Email: mosmatter1@gmail.com
 - GitHub: https://github.com/HellBus1
-- LinkedIn: https://linkedin.com/in/syubban
+- LinkedIn: https://www.linkedin.com/in/syubban/
 - Medium: https://medium.com/@fakrii
 
-## Key Links
-- [About Syubban Fakhriya](https://mattrmost.com/about): Background, experience, and engineering values.
-- [Projects Archive](https://mattrmost.com/projects): Production apps and open-source systems.
-- [VentNote Android](https://mattrmost.com/projects/ventnote): Offline note-taking Android application (5,000+ downloads, 3.4★).
-- [VentFit Flutter](https://mattrmost.com/projects/ventfit): BMI calculator and fitness tracking mobile application.
-- [InvestCount](https://mattrmost.com/projects/investcount): Investment return and fixed deposit interest calculator.
-- [Spring Boot Exploration](https://mattrmost.com/projects/spring-boot-exploration): Enterprise architecture playground and performance practices.
-- [React Tailwind Starter](https://mattrmost.com/projects/react-tailwind-starter): Modern Vite React boilerplate.
-- [Technical Articles](https://mattrmost.com/articles): In-depth publications on Spring Boot transactions, garbage collection, and AI productivity.
+## Flagship Projects & Case Studies
+- [VentNote Case Study](https://mattrmost.com/projects/ventnote): Offline-first Android note-taking app built with Kotlin, Jetpack Compose, Material 3, Clean Architecture, and Room SQLite (~2.95 MB release APK, 5,000+ Google Play downloads).
+- [InvestCount Case Study](https://mattrmost.com/projects/investcount): Indonesian deposit calculator (v1.7.1) comparing 35 bank and BPR rates with 20% PPh Final tax, LPS guarantee ceilings, a monthly budget planner, and 6 MDX guides (live at https://investcount.mattrmost.com/).
+- [Spring Boot Exploration Case Study](https://mattrmost.com/projects/spring-boot-exploration): Modular Java 21 and Spring Boot 3.4 laboratory (`HellBus1/spring-playground`) covering `database-exploration` transactional failure modes and `garbage-collection-exploration` JVM GC benchmarks.
+
+## More Shipped Work (External Links)
+- [VentFit on Google Play](https://play.google.com/store/apps/details?id=com.digiventure.ventfit): Cross-platform Flutter BMI calculator and personal health tracking utility ([Source](https://github.com/HellBus1/VentFit)).
+- [ts-react-tailwind-starter on GitHub](https://github.com/HellBus1/ts-react-tailwind-starter): Opinionated React 18, TypeScript, Vite, and Tailwind CSS starter boilerplate.
+
+## Curated Technical Articles
+- [Articles Archive](https://mattrmost.com/articles): Curated essays hosted on Medium covering Spring `@Transactional` rollback behavior (Jun 30, 2025), JVM garbage collector tuning in Spring Boot (Jan 12, 2025), and React Native vs Flutter architecture (Apr 27, 2023).
+
+## Key Portfolio Pages
+- [Homepage](https://mattrmost.com/): Overview, Flagship Projects, More Shipped Work, How I Can Help freelance scopes, Featured Articles, and direct contact.
+- [Projects Archive](https://mattrmost.com/projects): Searchable and filterable archive of Flagship Projects and lightweight Projects.
+- [About & Contact](https://mattrmost.com/about): PT. SMBC Indonesia experience, engineering focus, capabilities, and direct contact channels.
 
 ## Full Documentation
-For complete project narratives, architecture breakdowns, and publication excerpts, see [llms-full.txt](https://mattrmost.com/llms-full.txt).
+For complete Case Study breakdowns, stack details, and curated Article summaries, see [llms-full.txt](https://mattrmost.com/llms-full.txt).

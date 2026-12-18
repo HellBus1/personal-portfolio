@@ -1,106 +1,50 @@
-# VentNote: Simplifying Note-Taking on Android
+## Problem & Motivation
 
-## The Challenge
+Everyday note-taking apps on Android tend to drift in two directions: ad-heavy free tools that interrupt quick capture, or cloud-first workspaces that require account onboarding before you can write a single line.
 
-I often think in words, whether I'm on a call, sipping bitter coffee, or watching a movie. Writing helps me relieve mental pressure, so I instinctively open my notes app. However, the free app I use is cluttered with ads and unnecessary features, which distracts me. 
+**VentNote** started from a simple product constraint: build a distraction-free, offline-first Android note app with zero ads, no mandatory account, and a release footprint small enough to install instantly, without sacrificing modern editing, organization, or optional private backups.
 
-That's when I had an idea: what if I created a dedicated writing app? It would be ad-free, focused on essentials, and work offline. Writing often reflects my innermost thoughts that I'm not ready to share, or captures raw emotions I need to process first.
+## Architecture & Engineering Decisions
 
-## The Solution
+VentNote is structured around **Clean Architecture** paired with **MVVM** and **Unidirectional Data Flow (UDF)**, separating UI rendering, domain operations, and local/cloud persistence behind explicit boundaries:
 
-VentNote was built as a **native Android application using Kotlin**, focusing on simplicity and performance. The app allows users to:
+- **UI Layer (`Jetpack Compose 1.9.1` + `Material 3 1.3.2`)**: Entirely written in declarative Compose using Material 3 tonal surfaces, edge-to-edge layouts, and adaptive spacing for phones, foldables, and tablets. Users can switch between **Warm Paper Light**, **Warm Charcoal Dark**, and four curated palettes.
+- **State & Concurrency (`Kotlin 2.2.10`, `Coroutines 1.10.2`, `StateFlow` / `Flow`)**: Reactive streams drive debounced live search, dynamic multi-sorting, and immediate UI updates across both **Linear List** and **Staggered Grid** layouts while preserving scroll position.
+- **Persistence (`Room 2.8.0` SQLite + `DataStore Preferences 1.1.7`)**: Notes and tags live in normalized Room tables (`NoteModel`, `TagModel`, and `NoteTagCrossRef` many-to-many relations) with cascading foreign keys and priority SQL sorting (`is_pinned DESC`) for pinned notes. Layout and theme preferences persist in DataStore.
+- **Dependency Injection (`Dagger Hilt 2.57.1`)**: Wires DAOs, repositories, backup services, and ViewModels cleanly across production and instrumented test graphs.
+- **Launcher Widget (`Jetpack Glance 1.2.0`)**: A scrollable Material 3 home-screen widget backed by `core-remoteviews` for OEM-safe compatibility from Android 7.0 (API 24) through Android 16 (`compileSdk 36` / `targetSdk 36`).
 
-* ✅ Create, edit, and delete notes quickly
-* ✅ Organize notes with categories
-* ✅ Search through notes instantly
-* ✅ Enjoy a clean, Material Design interface
-* ✅ Keep all data stored locally on the device
+## Core Shipped Capabilities
 
-### Key Features
+| Capability | Implementation Details |
+| --- | --- |
+| **Rich Markdown Editor** | Inline **Bold**, *Italic*, Underline, and Bulleted List formatting toolbar powered by a custom zero-jank span engine (`RichTextState`, `MarkdownParser`) with graceful `"Untitled"` fallback when writing without a title. |
+| **Smart Tags & Custom Tag Manager** | Custom colored tags with a 12-color curated palette, duplicate checks, cascading cleanup on delete, a horizontal filter chip bar on the dashboard, and up to 3 tags per note. |
+| **Pinning, Dual Views & Live Search** | SQL-backed pinning (`is_pinned DESC`), toggleable Linear List and Staggered Grid views with scroll memory, and debounced search across titles and note bodies. |
+| **Private Google Drive Sync** | 100% offline-first by default; optional manual backup and restore via Google Drive REST API v3 scoped strictly to the private `appDataFolder` without requesting broad Drive access. |
+| **Jetpack Glance Home Widget** | Scrollable launcher widget that stays synced with the user's selected light/dark theme and palette. |
+| **Compact Release Footprint** | **~2.95 MB release APK** achieved through R8 code shrinking, minification, and resource shrinking with zero ad SDKs. |
 
-| Feature | Description |
-|---------|-------------|
-| **Clean Material Design UI** | Interface follows Google's Material Design guidelines, providing a familiar and intuitive experience for Android users |
-| **Offline-First Architecture** | All notes are stored locally using Room Database, ensuring the app works perfectly without an internet connection |
-| **Fast Search** | Built-in search functionality allows users to find their notes instantly, even with hundreds of entries |
-| **Privacy-Focused** | No cloud sync (or you can sync manually with Google Drive) means no data leaves the user's device, ensuring complete privacy |
+## Technology Stack
 
-## Technical Implementation
+| Layer | Technologies |
+| --- | --- |
+| **Language & Concurrency** | Kotlin `2.2.10`, Kotlin Coroutines `1.10.2`, `StateFlow` / `Flow` |
+| **UI & Design System** | Jetpack Compose `1.9.1`, Material 3 `1.3.2` |
+| **App Widget** | Jetpack Glance `1.2.0`, `core-remoteviews` |
+| **Architecture & DI** | Clean Architecture + MVVM + UDF, Dagger Hilt `2.57.1` |
+| **Local Storage** | AndroidX Room `2.8.0` (SQLite), DataStore Preferences `1.1.7` |
+| **Optional Backup** | Google Drive REST API v3 (`appDataFolder`) |
+| **Testing & QA** | JUnit 4, AndroidX Compose Test, Glance Unit Testing, Espresso, Hilt Android Testing, and a 47-case manual QA matrix across 10 modules |
 
-### Architecture
+## Key Trade-Offs
 
-VentNote follows the **MVVM (Model-View-ViewModel)** architecture pattern, which provides:
+- **Offline-first over always-on sync**: Storing notes exclusively in local Room SQLite eliminates login friction, offline conflict states, and backend hosting costs. Users who want cross-device safety can trigger explicit backups to their own private Google Drive `appDataFolder`.
+- **Custom Markdown span state over heavy WYSIWYG libraries**: Building `RichTextState` and `MarkdownParser` in-house kept formatting responsive and avoided pulling large third-party editor dependencies that would inflate the ~2.95 MB APK.
+- **Strict tag cap and cascading foreign keys**: Limiting notes to three tags keeps cards scannable in both list and staggered-grid views, while Room foreign-key cascades prevent orphaned tag references when a tag is deleted.
 
-* Clear separation of concerns
-* Easier testing
-* Better maintainability
+## Outcome & Distribution
 
-### Technology Stack
-
-| Category | Technology |
-|----------|-----------|
-| **Language** | Kotlin |
-| **UI** | Android XML with Material Components |
-| **Database** | Room (SQLite wrapper) |
-| **Architecture** | MVVM |
-| **Dependency Injection** | Hilt |
-| **Async Operations** | Coroutines + Flow |
-
-## Results & Impact
-
-### User Adoption
-
-| Metric | Achievement |
-|--------|-------------|
-| **Downloads** | 5000+ on Google Play Store |
-| **Rating** | ⭐⭐⭐⭐ 3.4 stars (92 Reviews) |
-| **Featured** | Several Android app review blogs |
-
-### Performance Metrics
-
-| Metric | Result |
-|--------|--------|
-| **App Size** | < 10MB (lightweight) |
-| **Startup Time** | < 1 second (instant) |
-| **Crashes** | Zero in production |
-
-### User Feedback
-
-> "Wonderful app, I use it for venting my thoughts (thanks for a name of the app that gave me this idea), so I'd be very grateful if in future updates you'll add password to access the content. It'd be so good to secure what I write there." 
-> 
-> — User Review
-
-> "Amazing. Simple functions. Easy interface. Very little features--create note, delete note, add title to notes, search feature. No need to make an account, no premium features to unlock. This is it. Free app with no ads. 5 stars :)" 
-> 
-> — User Review
-
-## Future Enhancements
-
-While VentNote focuses on simplicity, there are planned improvements:
-
-* **Rich Text Formatting**: Bold, italic, and bullet points
-* **Note Categories**: Better organization with custom categories
-* **Widgets**: Quick note creation from home screen
-
-## Technical Challenges Overcome
-
-### Challenge 1: Efficient Search
-
-| Problem | Solution |
-|---------|----------|
-| Searching through thousands of notes could be slow | Implemented FTS (Full-Text Search) with Room and optimized queries with proper indexing |
-
-### Challenge 2: Data Persistence
-
-| Problem | Solution |
-|---------|----------|
-| Ensuring data integrity during app crashes | Used Room's transaction support and proper coroutine handling to prevent data loss |
-
-## Conclusion
-
-VentNote demonstrates that sometimes the best solution is the simplest one. By focusing on core functionality, native performance, and user privacy, the app has found its audience among users who value simplicity over feature bloat.
-
----
-
-**Download VentNote** on the [Google Play Store](https://play.google.com/store/apps/details?id=com.digiventure.ventnote)
-
+- **5,000+ downloads** on Google Play (`3.4` rating across `92` reviews), with zero ads and zero paywalls.
+- Open-sourced under Apache 2.0 at [HellBus1/VentNote](https://github.com/HellBus1/VentNote) with architecture docs, schema references, and a 47-case manual QA test matrix.
+- Available on the [Google Play Store](https://play.google.com/store/apps/details?id=com.digiventure.ventnote).

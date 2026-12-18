@@ -1,7 +1,6 @@
-# Legacy and Mismatched URL 301 Redirects
-/transparency                     /about                           301
+# Legacy and Retired URL 301 Redirects
+/transparency                     /about                            301
 /projects/springboot-exploration  /projects/spring-boot-exploration 301
-/projects/react-template          /projects/react-tailwind-starter  301
-
-# SPA fallback
-/*                                /index.html                      200
+/projects/ventfit                 /projects                         301
+/projects/react-tailwind-starter  /projects                         301
+/projects/react-template          /projects                         301

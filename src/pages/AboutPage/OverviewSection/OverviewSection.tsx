@@ -1,56 +1,84 @@
-import { IoDownloadOutline } from 'react-icons/io5'
+import { IoArrowDownOutline, IoDownloadOutline, IoOpenOutline } from 'react-icons/io5'
+import { SiLinkedin } from 'react-icons/si'
+import { LINKEDIN_URL, RESUME_DOWNLOAD_FILENAME, RESUME_PDF_PATH } from '@/constants/contact'
 
 const OverviewSection = () => {
   return (
-    <section className='flex flex-col-reverse md:flex-row items-center md:items-start justify-between gap-10'>
+    <section
+      aria-labelledby='about-overview-heading'
+      className='flex flex-col-reverse md:flex-row items-center md:items-start justify-between gap-10'
+    >
       <div className='flex-1 text-center md:text-left'>
         <span className='text-xs font-semibold tracking-wider text-primary uppercase mb-2 block'>
-          About Me
+          About
         </span>
-        <h1 className='text-3xl sm:text-4xl md:text-5xl font-bold font-display text-neutral-content tracking-tight mb-4'>
-          Hi, I&apos;m <span className='text-primary'>Syubban Fakhriya</span>
+        <h1
+          id='about-overview-heading'
+          className='text-3xl sm:text-4xl md:text-5xl font-bold font-display text-neutral-content tracking-tight mb-5'
+        >
+          Syubban Fakhriya
         </h1>
 
-        <div className='text-sm sm:text-base text-base-content/90 space-y-3 leading-relaxed mb-6'>
+        <div className='text-sm sm:text-base text-base-content space-y-3.5 leading-relaxed mb-7 max-w-2xl'>
           <p>
-            I am a Full-Stack Software Engineer currently building reliable financial payment
-            platforms at PT. SMBC Indonesia. My core focus is architecting scalable backend
-            microservices and responsive, accessible client interfaces.
+            I&apos;m a Software Engineer in Jakarta with{' '}
+            <strong className='text-neutral-content font-semibold'>3+ years of experience</strong>{' '}
+            building digital payment microservices at{' '}
+            <strong className='text-neutral-content font-semibold'>PT. SMBC Indonesia</strong>. My
+            day-to-day work centers on Java, Spring Boot, relational databases, and shipping
+            reliable backend services under strict financial reliability standards.
           </p>
           <p>
-            I believe that software should be purposeful, readable, and built to stand the test of
-            time. Outside of work, I write technical articles and build open-source tools to solve
-            daily productivity challenges.
+            Beyond backend systems, I design and build full-stack React and TypeScript web
+            applications as well as offline-first Android and Flutter utilities, and publish
+            technical Articles on JVM performance and Spring transactions. I&apos;m open to senior
+            software engineering roles and select freelance engagements.
           </p>
         </div>
 
-        {/* Resume Download */}
-        <div className='flex items-center justify-center md:justify-start'>
+        <div className='flex flex-wrap items-center justify-center md:justify-start gap-3'>
           <a
-            href='/resume.pdf'
-            download='Syubban_Fakhriya_Resume.pdf'
-            className='btn-primary-custom'
+            href={LINKEDIN_URL}
             target='_blank'
             rel='noopener noreferrer'
+            className='btn-primary-custom'
           >
-            <IoDownloadOutline size={18} />
-            <span>Download Resume</span>
+            <SiLinkedin size={16} aria-hidden='true' />
+            <span>View LinkedIn Profile</span>
+            <IoOpenOutline size={15} aria-hidden='true' />
           </a>
+
+          <a href='#contact' className='btn-secondary-custom'>
+            <span>Get in Touch</span>
+            <IoArrowDownOutline size={15} aria-hidden='true' />
+          </a>
+
+          {RESUME_PDF_PATH && (
+            <a
+              href={RESUME_PDF_PATH}
+              download={RESUME_DOWNLOAD_FILENAME}
+              className='btn-secondary-custom'
+            >
+              <IoDownloadOutline size={16} aria-hidden='true' />
+              <span>Download Resume</span>
+            </a>
+          )}
         </div>
       </div>
 
-      {/* Avatar */}
-      <div className='relative flex-shrink-0'>
-        <div className='relative group'>
-          <div className='absolute -inset-1 rounded-full bg-gradient-to-tr from-primary/30 to-secondary/30 blur-md opacity-50 group-hover:opacity-100 transition-opacity duration-300' />
-          <div className='relative w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden border-2 border-base-content/15 bg-base-200 p-1'>
-            <img
-              src='/avatar.jpg'
-              alt='Syubban Fakhriya'
-              className='w-full h-full object-cover rounded-full transition-transform duration-300 group-hover:scale-105'
-              loading='eager'
-            />
-          </div>
+      {/* Editorial Portrait Frame (no blur halo, no hover zoom) */}
+      <div className='flex-shrink-0'>
+        <div className='w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden border border-base-content/15 bg-base-200 p-1'>
+          <img
+            src='/avatar.webp'
+            alt='Syubban Fakhriya'
+            width={512}
+            height={512}
+            className='w-full h-full object-cover rounded-xl'
+            loading='eager'
+            decoding='async'
+            fetchpriority='high'
+          />
         </div>
       </div>
     </section>

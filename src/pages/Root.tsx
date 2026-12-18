@@ -4,7 +4,7 @@ import Footer from '@/components/Footer/Footer'
 
 const Root = () => {
   return (
-    <div className='min-h-screen flex flex-col justify-center items-center relative'>
+    <div className='min-h-screen w-full flex flex-col relative'>
       <Navbar />
       <Outlet />
       <Footer />

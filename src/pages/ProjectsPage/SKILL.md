@@ -1,28 +1,35 @@
 ---
 name: projects-page-guideline
-description: Standards for project listings, search/filtering state, tech stack badges, and ProjectItem cards.
+description: Standards for Flagship Projects, lightweight Projects, semantic cards, and the Projects archive filter bar.
 ---
 
 # ProjectsPage Design Guidelines
 
-## 1. Project Cards (`ProjectItem`)
-- Every project card uses `.card-clean` (no `hover:scale-105`).
-- Click target: Entire card is clickable to open `/projects/:id`.
-- Tech Stack Icons: Render using `getStackIcon(stackName, size)` from `@/theme`.
-- External Live link: Has `onClick={(e) => e.stopPropagation()}` to prevent triggering the details navigation.
+## 1. Flagship Projects vs. Lightweight Projects (`ProjectItem`)
+- Every card uses `<article className="card-clean">` with zero `hover:scale-105` transforms and zero clickable `<div onClick>` wrappers.
+- **Flagship Projects** (`hasCaseStudy: true`): link to their **Case Study** (`/projects/<id>`) via semantic `<Link>` elements (banner, title, `"Read Case Study"` CTA), plus an external `<a target="_blank" rel="noopener noreferrer">` using `project.externalLabel`.
+- **Lightweight Projects** (`hasCaseStudy: false`): link directly to `project.path` (and optional separate `project.project_link` source) with honest external labels; never display `"Case Study"` or route to thin placeholder pages.
+- Tech stack icons render via `getStackIcon(stackName, size)` from `@/theme`.
 
-## 2. Filter Bar System
-- Grid of 4 responsive inputs: Text Search, Tech Stack Dropdown, Platform Dropdown, Year Dropdown.
-- Below inputs: Display exact count of matching projects and a "Reset filters" button when active filters exist.
-- Empty State: When 0 matches exist, show a centered search icon, clear explanation, and a "Clear filters" button.
+## 2. Archive Hierarchy & Filter Bar
+- When unfiltered, display **Flagship Case Studies** first in a 3-column grid, followed by a visually separated **More Shipped Work** section for lightweight **Projects**.
+- Filter bar uses 4 responsive controls: Text Search plus Tech Stack, Platform, and Year dropdowns via shared `@/components/FilterSelect/FilterSelect` (accessible `<label>`, visible right-aligned chevron icon, and memoized facet derivation).
+- Below controls: show exact matching project count and a `type="button"` `"Reset filters"` action when active filters exist.
 
 ## 3. Data Schema
-All projects are stored in `src/data/projects.json` adhering to `Project` interface in `src/model/project.ts`:
+All **Projects** live in `src/data/projects.json` matching `Project` in `src/model/project.ts`:
 - `id`: unique kebab-case slug
-- `name`: string
-- `shortDescription`: 1-2 punchy sentences
-- `banner`: URL string
-- `stacks`: array of normalized lowercase stack keys
-- `featured`: boolean
-- `year`: string (e.g. "2024")
-- `platform`: "web" | "android" | "ios"
+- `name`: display title
+- `shortDescription`: 1–2 grounded sentences
+- `banner`: optimized WebP image URL path
+- `bannerWidth`: intrinsic pixel width (number)
+- `bannerHeight`: intrinsic pixel height (number)
+- `project_link`: source repository URL
+- `path`: primary live/store/repo URL
+- `stacks`: normalized lowercase stack keys
+- `featured`: boolean (`true` for the three **Flagship Projects**)
+- `hasCaseStudy`: boolean (`true` only when a full **Case Study** exists)
+- `year`: string (e.g. `"2024"`)
+- `platform`: `"web" | "android" | "ios"`
+- `externalLabel`: honest link label (e.g. `"Google Play"`, `"Live App"`, `"GitHub"`)
+- `highlight`: optional concise proof summary

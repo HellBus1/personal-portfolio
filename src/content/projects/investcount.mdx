@@ -1,0 +1,45 @@
+## Problem & Context
+
+Indonesian savers comparing time deposits (*deposito*) are routinely shown headline annual interest rates without two numbers that materially change their real return: the mandatory **20% PPh Final** tax on interest above Rp7.5 million, and whether a bank's offered rate exceeds the **LPS (Lembaga Penjamin Simpanan)** deposit insurance ceiling.
+
+**InvestCount** (`v1.7.1`) solves this in a fast, privacy-first web application at [investcount.mattrmost.com](https://investcount.mattrmost.com/). Every calculation runs locally in the browser with no accounts, no ads, and transparent formulas backed by official regulatory references.
+
+## Product & Domain Architecture
+
+| Capability | Engineering & Domain Implementation |
+| --- | --- |
+| **Deposit Calculator** | Real-time net return engine supporting **Non-ARO**, **ARO**, and **ARO+** deposits using exact `30/365` day-count math, 20% PPh Final deductions, and an accessible native `<dialog>` simulator (`showModal()`, light-dismiss fallback, `overscroll-behavior: contain`) for 1–10 year ARO+ compounding. |
+| **Audited 35 Bank & BPR Dataset** | Curated comparison across **35 Indonesian deposit products** (21 digital banks, 7 conventional banks, and 7 BPRs), each linked directly to the institution's official product page or RIPLAY disclosure. |
+| **LPS Guarantee Boundaries** | Evaluates live **TBP LPS** thresholds (`3.75%` Bank Umum & Digital IDR, `6.25%` BPR IDR, `2.00%` Valas, Rp2B balance cap) and renders them directly as reference lines on a searchable, filterable Recharts horizontal bar chart and expandable rate table. |
+| **Monthly Budget Planner** | Maps net monthly deposit interest against routine household bills with 1-click scenario presets, quick-add expense chips, automatic `0%` vs `20%` PPh threshold logic (`≤ Rp7.5 jt` vs `> Rp7.5 jt`), searchable bank/BPR picker, 100% coverage capital estimator, and plain-text copy / `.txt` export. |
+| **6 Curated Educational Guides** | MDX guides with WebP cover art covering deposit math, 2026 rates, BPR vs. conventional banks, ARO vs. Non-ARO, 20% PPh Final rules, and inflation impact. |
+
+## Technical Architecture
+
+InvestCount is built on **React 18**, **TypeScript 5**, **Vite 6**, and **Tailwind CSS** with a zero-dependency **Vite SSR + SSG pre-rendering pipeline** (`scripts/prerender.js`):
+
+- **Static Pre-Rendering for SEO**: Pre-renders 11 static HTML routes at build time with structured JSON-LD (`WebSite`, `SoftwareApplication`, `FAQPage`, `BlogPosting`), `sitemap.xml`, `llms.txt`, and Cloudflare Pages `_redirects`, giving search engines and Indonesian finance queries immediate crawlable HTML without a server runtime.
+- **Typed Design System & Mobile Polish (`v1.7.1`)**: Centralizes palette, typography (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono`), shadow, and radius contracts in `src/theme.ts`. Release `v1.7.1` tuned narrow-screen mobile layouts for Recharts LPS reference lines, searchable bank/BPR pickers, and desktop-only floating navigation so small-screen controls never overlap.
+- **MDX Content Pipeline**: Uses MDX 3 with `remark-gfm`, `rehype-slug`, `rehype-autolink-headings`, `gray-matter`, and `reading-time` so all 6 educational guides compile alongside the application bundle.
+- **Verified Financial Math**: Core deposit calculations, LPS eligibility rules, and monthly budget planner services are covered by **Jest 29** (`ts-jest`) unit tests, with ESLint (`--max-warnings 0`) and Prettier enforced via pre-commit hooks.
+
+## Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Core** | React 18, TypeScript 5, Vite 6, React Router 6 |
+| **Styling & Tokens** | Tailwind CSS 3, typed design tokens (`src/theme.ts`), Motion |
+| **Visualization & Content** | Recharts `2.15`, MDX 3 (`remark-gfm`, `rehype-slug`, `rehype-autolink-headings`) |
+| **SSG & Deployment** | Custom Vite SSR pre-renderer (`scripts/prerender.js`), Cloudflare Pages |
+| **Testing & Quality** | Jest 29 (`ts-jest`), ESLint (`--max-warnings 0`), Prettier 3 |
+
+## Key Engineering Trade-Offs
+
+- **Client-side financial math + static pre-rendering over a live backend**: Keeping the 35-product rate dataset versioned in Git with explicit RIPLAY links and pre-rendering static routes eliminates hosting costs, keeps latency near zero, and ensures user financial inputs never leave the browser.
+- **Native `<dialog>` for the 1–10 year ARO+ simulator**: Rebuilding `NetWorthSimulationModal` on the native HTML `<dialog>` element provided built-in top-layer focus trapping, Escape dismissal, and clean mobile scrolling without adding a heavy modal runtime dependency.
+- **Explicit regulatory guardrails**: Separating the 0% vs. 20% PPh Final threshold and LPS ceiling evaluation into pure TypeScript service modules keeps tax and insurance updates auditable and unit-testable whenever LPS adjusts its benchmark rates.
+
+## Outcome & Links
+
+- Live production app at [investcount.mattrmost.com](https://investcount.mattrmost.com/) (`v1.7.1`), covering 35 audited Indonesian bank and BPR deposit products and 6 MDX guides.
+- Open-sourced under Apache 2.0 at [HellBus1/InvestCount](https://github.com/HellBus1/InvestCount) (bootstrapped from [ts-react-tailwind-starter](https://github.com/HellBus1/ts-react-tailwind-starter)).

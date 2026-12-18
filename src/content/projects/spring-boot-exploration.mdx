@@ -1,0 +1,89 @@
+## Purpose & Hub Structure
+
+Production backend incidents rarely happen on the happy path. They happen when a `@Transactional` method catches or throws the wrong exception type, when concurrent requests overwrite balances under `READ_COMMITTED`, or when a containerized JVM hits stop-the-world garbage collection pauses under a tight memory limit.
+
+**Spring Boot Exploration** ([HellBus1/spring-playground](https://github.com/HellBus1/spring-playground)) is a modular **Java 21 + Spring Boot 3.4** engineering laboratory built to isolate, reproduce, and benchmark real backend failure modes in runnable self-contained modules. Each exploration pairs executable code and observability configs with a companion technical **Article** or LinkedIn engineering breakdown.
+
+## Exploration Index
+
+| Module | Focus Area | Runtime & Stack | Companion Article |
+| --- | --- | --- | --- |
+| [`database-exploration`](#module-01-database-exploration) | `@Transactional` rollback semantics, isolation levels, race conditions, optimistic locking | Java 21, Spring Boot `3.4.5`, Spring Data JPA, PostgreSQL 15, Undertow | [Transactional: What Happens When the Process Fails?](https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c) (Jun 30, 2025) |
+| [`garbage-collection-exploration`](#module-02-garbage-collection-exploration) | JVM GC collector behavior & pause latency under container memory/CPU caps | Java 21, Spring Boot `3.4.0`, Undertow, Micrometer, Prometheus v3, Grafana 11, JasperReports | [Choosing a Garbage Collector in Spring Boot Effectively for Maximum Performance to Prevent Downtime](https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08) (Jan 12, 2025) |
+
+---
+
+## Module 01: `database-exploration`
+
+**Problem explored:** In financial transfer pipelines, subtle `@Transactional` and locking mistakes lead to partial commits, lost updates, or swallowed rollbacks that only surface under production concurrency.
+
+### What the Module Models
+
+Built with **Spring Boot `3.4.5`**, **Java 21**, **Spring Data JPA**, **Undertow**, and **PostgreSQL 15**, the module implements an account-transfer domain (`Account`, `Transaction`, `TransactionStatusHistory`) exposed through `AccountController`, `TransferController`, and `IsolationDemoController`.
+
+Inside `TransferService` and `IsolationDemoService`, each failure mode is isolated in its own method so behavior can be reproduced deterministically:
+
+- **Default Rollback vs. Partial Failure (`demonstratePartialFailure`)**: Verifies how Spring's `@Transactional` rolls back pending `Transaction` rows and balance mutations when an unchecked `RuntimeException` fires mid-transfer, contrasting that with checked exceptions such as `InsufficientBalanceException`, which do not trigger rollback unless explicitly configured.
+- **Race Conditions & Lost Updates (`unsafeTransfer`)**: Reads account balances without locking under `Isolation.READ_COMMITTED` with a simulated delay before writing directly via `updateBalanceUnsafe`, reproducing stale-read overwrites under concurrent requests.
+- **Optimistic Locking Prevention (`optimisticLockTransfer`)**: Runs under `Isolation.REPEATABLE_READ` with JPA optimistic locking (`findByAccountNumberWithOptimisticLock`), catching `OptimisticLockingFailureException` and surfacing a clean `ConcurrentModificationException` instead of silently corrupting balances.
+- **Isolation Anomaly Inspection (`getDirtyBalance`)**: Demonstrates `Isolation.READ_UNCOMMITTED` behavior alongside PostgreSQL's MVCC guarantees.
+
+```java
+@Transactional(isolation = Isolation.REPEATABLE_READ)
+public Transaction optimisticLockTransfer(
+    String sourceAccountNumber,
+    String destinationAccountNumber,
+    BigDecimal amount
+) throws InsufficientBalanceException {
+    Account source = accountRepository
+        .findByAccountNumberWithOptimisticLock(sourceAccountNumber)
+        .orElseThrow(() -> new RuntimeException("Source account not found"));
+    Account destination = accountRepository
+        .findByAccountNumberWithOptimisticLock(destinationAccountNumber)
+        .orElseThrow(() -> new RuntimeException("Destination account not found"));
+
+    try {
+        return executeTransfer(source, destination, amount);
+    } catch (OptimisticLockingFailureException e) {
+        throw new ConcurrentModificationException("Concurrent balance modification detected");
+    }
+}
+```
+
+**Companion Article:** Read the full step-by-step analysis in [Transactional: What Happens When the Process Fails?](https://fakrii.medium.com/transactional-what-happens-when-the-process-fails-161ac32e900c).
+
+---
+
+## Module 02: `garbage-collection-exploration`
+
+**Problem explored:** Default JVM ergonomics do not always align with tightly constrained container limits. Under bursty heap allocation, the wrong collector or heap configuration can trigger long stop-the-world pauses or container OOM kills that look like application downtime.
+
+### What the Module Models
+
+Built with **Spring Boot `3.4.0`**, **Java 21**, **Undertow**, **Spring Boot Actuator**, **Micrometer Prometheus Registry**, and **JasperReports `6.20.0`**, the module runs a realistic memory-intensive report-generation and processing workload (`ReportController`, `ProcessController`) inside Docker Compose under explicit container constraints:
+
+- **Constrained Container Envelope**: `700m` memory ceiling and `0.5` vCPU limit (`512m` memory / `0.2` vCPU reservation), paired with explicit JVM flags to test collector trade-offs reproducibly.
+- **Live Observability Stack**: Ships with **Prometheus `v3.0.0`** scraping Actuator metrics and **Grafana `11.0.8`** for inspecting heap usage, GC pause frequency, allocation rates, and endpoint latency side by side.
+
+```bash
+JAVA_TOOL_OPTIONS="-XX:+UnlockExperimentalVMOptions \
+  -XX:+UseG1GC \
+  -XX:+UseContainerSupport \
+  -Xmx512m -Xms256m \
+  -XX:MaxMetaspaceSize=128m \
+  -XX:ReservedCodeCacheSize=64m \
+  -XX:MaxRAM=700m"
+```
+
+By swapping only the collector and heap flags in `docker-compose.yml` while keeping the JasperReports workload and container limits constant, each collector's pause-time and throughput trade-off becomes directly measurable in Grafana.
+
+**Companion Article:** Read the full benchmark breakdown and tuning guide in [Choosing a Garbage Collector in Spring Boot Effectively for Maximum Performance to Prevent Downtime](https://fakrii.medium.com/choosing-a-garbage-collector-in-spring-boot-effectively-for-maximum-performance-to-prevent-downtime-3836a49a4e08).
+
+---
+
+## Designing for Future Explorations
+
+Each module in `HellBus1/spring-playground` is intentionally isolated with its own Maven wrapper (`./mvnw`), `pom.xml`, Docker setup, and `README.md` so new backend topics (such as connection pool exhaustion, distributed locking, idempotency keys, or Kafka consumer backpressure) can be added as independent folders and linked directly from new LinkedIn technical posts without coupling dependencies across experiments.
+
+- **Repository:** [HellBus1/spring-playground](https://github.com/HellBus1/spring-playground)
+- **Related Technical Articles:** Browse all curated essays on the [Articles](/articles) page.
