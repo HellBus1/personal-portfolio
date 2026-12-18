@@ -78,6 +78,18 @@ function renderDocument(rawTemplate, appHtml, head) {
     () => `<meta property="og:image" content="${escapeAttr(head.ogImage)}" />`
   )
   pageHtml = pageHtml.replace(
+    /<meta\s+property="og:image:width"[\s\S]*?>/i,
+    () => `<meta property="og:image:width" content="${escapeAttr(head.ogImageWidth)}" />`
+  )
+  pageHtml = pageHtml.replace(
+    /<meta\s+property="og:image:height"[\s\S]*?>/i,
+    () => `<meta property="og:image:height" content="${escapeAttr(head.ogImageHeight)}" />`
+  )
+  pageHtml = pageHtml.replace(
+    /<meta\s+property="og:image:alt"[\s\S]*?>/i,
+    () => `<meta property="og:image:alt" content="${escapeAttr(head.ogImageAlt)}" />`
+  )
+  pageHtml = pageHtml.replace(
     /<meta\s+property="og:type"[\s\S]*?>/i,
     () => `<meta property="og:type" content="${escapeAttr(head.ogType)}" />`
   )
@@ -93,6 +105,10 @@ function renderDocument(rawTemplate, appHtml, head) {
   pageHtml = pageHtml.replace(
     /<meta\s+name="twitter:image"[\s\S]*?>/i,
     () => `<meta name="twitter:image" content="${escapeAttr(head.ogImage)}" />`
+  )
+  pageHtml = pageHtml.replace(
+    /<meta\s+name="twitter:image:alt"[\s\S]*?>/i,
+    () => `<meta name="twitter:image:alt" content="${escapeAttr(head.ogImageAlt)}" />`
   )
 
   if (head.jsonLdGraph) {

@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
-import { routes } from './routes'
+import { clientRoutes } from '@/routes.client'
 
-const AppRouter = createBrowserRouter([...routes])
+const AppRouter = createBrowserRouter([...clientRoutes])
 
 function App() {
   return <RouterProvider router={AppRouter} />

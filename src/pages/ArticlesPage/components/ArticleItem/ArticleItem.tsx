@@ -72,8 +72,11 @@ const ArticleItem = ({ article }: ArticleItemProps) => {
           <img
             src={article.banner}
             alt=''
+            width={article.bannerWidth}
+            height={article.bannerHeight}
             className='w-full h-full object-cover transition-opacity duration-200 group-hover:opacity-95'
             loading='lazy'
+            decoding='async'
           />
         </div>
       </div>

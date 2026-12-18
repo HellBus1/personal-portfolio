@@ -36,8 +36,11 @@ const FlagshipProjectCard = ({ project, variant = 'default' }: ProjectItemProps)
           <img
             src={project.banner}
             alt=''
+            width={project.bannerWidth}
+            height={project.bannerHeight}
             className='w-full h-full object-cover transition-opacity duration-200 group-hover:opacity-95'
             loading='lazy'
+            decoding='async'
           />
         </Link>
 
@@ -151,8 +154,11 @@ const CompactProjectCard = ({ project }: ProjectItemProps) => {
         <img
           src={project.banner}
           alt=''
+          width={project.bannerWidth}
+          height={project.bannerHeight}
           className='w-full h-full object-cover transition-opacity duration-200 group-hover:opacity-95'
           loading='lazy'
+          decoding='async'
         />
       </a>
 

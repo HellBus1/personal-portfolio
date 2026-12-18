@@ -3,6 +3,8 @@ export interface Article {
   title: string
   shortDescription: string
   banner: string
+  bannerWidth: number
+  bannerHeight: number
   path: string
   tags: string[]
   category: string

@@ -86,11 +86,15 @@ export function useSEO(customSEO?: Partial<RouteSEO>) {
     updateMetaTag('property', 'og:url', head.canonical)
     updateMetaTag('property', 'og:type', head.ogType)
     updateMetaTag('property', 'og:image', head.ogImage)
+    updateMetaTag('property', 'og:image:width', String(head.ogImageWidth))
+    updateMetaTag('property', 'og:image:height', String(head.ogImageHeight))
+    updateMetaTag('property', 'og:image:alt', head.ogImageAlt)
 
     updateMetaTag('name', 'twitter:card', 'summary_large_image')
     updateMetaTag('name', 'twitter:title', head.title)
     updateMetaTag('name', 'twitter:description', head.description)
     updateMetaTag('name', 'twitter:image', head.ogImage)
+    updateMetaTag('name', 'twitter:image:alt', head.ogImageAlt)
 
     updateJsonLd(head.jsonLdGraph)
   }, [location.pathname, location.search, customSEO])

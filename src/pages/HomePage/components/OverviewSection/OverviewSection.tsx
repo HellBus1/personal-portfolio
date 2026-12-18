@@ -83,10 +83,14 @@ const OverviewSection = () => {
         <figure className='flex flex-col items-center lg:items-start gap-3 justify-self-center lg:justify-self-end'>
           <div className='w-44 h-44 sm:w-52 sm:h-52 lg:w-64 lg:h-64 rounded-2xl overflow-hidden border border-base-content/15 bg-base-200 p-1.5'>
             <img
-              src='/avatar.jpg'
+              src='/avatar.webp'
               alt='Syubban Fakhriya'
+              width={512}
+              height={512}
               className='w-full h-full object-cover rounded-xl'
               loading='eager'
+              decoding='async'
+              {...({ fetchpriority: 'high' } as Record<string, string>)}
             />
           </div>
           <figcaption className='text-xs text-base-content/85 text-center lg:text-left leading-relaxed'>

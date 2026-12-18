@@ -5,6 +5,8 @@ export interface Project {
   name: string
   shortDescription: string
   banner: string
+  bannerWidth: number
+  bannerHeight: number
   project_link: string
   path: string
   createdAt: CreatedAt
