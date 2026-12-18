@@ -5,16 +5,28 @@ import { getStackIcon } from '@/theme'
 
 interface ProjectItemProps {
   project: Project
+  variant?: 'default' | 'lead'
 }
 
-const FlagshipProjectCard = ({ project }: ProjectItemProps) => {
+const FlagshipProjectCard = ({ project, variant = 'default' }: ProjectItemProps) => {
   const caseStudyPath = getCaseStudyPath(project.id)
   const hasSeparateSource = Boolean(project.project_link && project.project_link !== project.path)
+  const isLead = variant === 'lead'
 
   return (
-    <article className='card-clean group flex flex-col h-full overflow-hidden'>
+    <article
+      className={`card-clean group overflow-hidden h-full ${
+        isLead ? 'grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]' : 'flex flex-col'
+      }`}
+    >
       {/* Full Banner */}
-      <div className='relative h-48 sm:h-52 w-full overflow-hidden bg-base-300 border-b border-base-content/15'>
+      <div
+        className={`relative w-full overflow-hidden bg-base-300 ${
+          isLead
+            ? 'h-56 sm:h-72 lg:h-full border-b lg:border-b-0 lg:border-r border-base-content/15'
+            : 'h-48 sm:h-52 border-b border-base-content/15'
+        }`}
+      >
         <Link
           to={caseStudyPath}
           tabIndex={-1}
@@ -42,7 +54,7 @@ const FlagshipProjectCard = ({ project }: ProjectItemProps) => {
       </div>
 
       {/* Content */}
-      <div className='p-5 flex flex-col flex-1'>
+      <div className={`${isLead ? 'p-6 sm:p-8' : 'p-5'} flex flex-col flex-1`}>
         <div className='flex items-center gap-2 mb-3 text-primary'>
           {project.stacks.slice(0, 4).map((stack) => (
             <span
@@ -55,7 +67,11 @@ const FlagshipProjectCard = ({ project }: ProjectItemProps) => {
           ))}
         </div>
 
-        <h3 className='text-lg font-bold font-display text-neutral-content mb-1.5'>
+        <h3
+          className={`${
+            isLead ? 'text-2xl sm:text-[1.65rem]' : 'text-lg'
+          } font-bold font-display text-neutral-content mb-1.5`}
+        >
           <Link
             to={caseStudyPath}
             className='hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded'
@@ -207,9 +223,9 @@ const CompactProjectCard = ({ project }: ProjectItemProps) => {
   )
 }
 
-const ProjectItem = ({ project }: ProjectItemProps) =>
+const ProjectItem = ({ project, variant = 'default' }: ProjectItemProps) =>
   project.hasCaseStudy ? (
-    <FlagshipProjectCard project={project} />
+    <FlagshipProjectCard project={project} variant={variant} />
   ) : (
     <CompactProjectCard project={project} />
   )

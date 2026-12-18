@@ -6,7 +6,7 @@ import { RouteName } from '@/constants/RouteName'
 import ProjectItem from '@/pages/ProjectsPage/components/ProjectItem/ProjectItem'
 
 const ALL_PROJECTS = projectsDataRaw as Project[]
-const FLAGSHIP_PROJECTS = getFlagshipProjects(ALL_PROJECTS).slice(0, 3)
+const [LEAD_FLAGSHIP, ...SECONDARY_FLAGSHIPS] = getFlagshipProjects(ALL_PROJECTS).slice(0, 3)
 
 const ProjectSection = () => {
   return (
@@ -42,11 +42,17 @@ const ProjectSection = () => {
         </Link>
       </div>
 
-      {/* Flagship Case Studies Grid */}
-      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-        {FLAGSHIP_PROJECTS.map((item) => (
-          <ProjectItem key={item.id} project={item} />
-        ))}
+      {/* Asymmetric Flagship Hierarchy: Lead Spotlight + 2-Column Row */}
+      <div className='space-y-6'>
+        {LEAD_FLAGSHIP && <ProjectItem project={LEAD_FLAGSHIP} variant='lead' />}
+
+        {SECONDARY_FLAGSHIPS.length > 0 && (
+          <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+            {SECONDARY_FLAGSHIPS.map((item) => (
+              <ProjectItem key={item.id} project={item} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

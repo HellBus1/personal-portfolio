@@ -59,7 +59,9 @@ const ServicesSection = () => {
             key={scope.index}
             className='py-7 grid grid-cols-1 lg:grid-cols-[4rem_18rem_1fr] gap-3 lg:gap-8 items-start'
           >
-            <span className='font-mono text-xs font-semibold text-primary pt-1'>{scope.index}</span>
+            <span aria-hidden='true' className='font-mono text-xs font-semibold text-primary pt-1'>
+              {scope.index}
+            </span>
 
             <h3 className='text-lg font-bold font-display text-neutral-content'>{scope.title}</h3>
 

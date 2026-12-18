@@ -494,13 +494,21 @@ describe('Build-output SSG seam (dist/)', () => {
     assert.ok(homeHtml.includes('PT. SMBC Indonesia'), '/ missing PT. SMBC Indonesia positioning')
     assert.ok(homeHtml.includes('3+ years'), '/ missing 3+ years experience positioning')
 
-    // Zero AI clichés or vanity stat boxes
+    // Zero AI clichés or vanity stat boxes (allow backdrop-blur-md in nav glass)
     assert.ok(!homeHtml.includes('animate-pulse'), '/ must not render a pulsing availability dot')
-    assert.ok(!homeHtml.includes('blur-md'), '/ must not render a blurred avatar gradient halo')
+    assert.doesNotMatch(
+      homeHtml,
+      /(?<![-\w])blur-md\b/,
+      '/ must not render a blurred avatar gradient halo'
+    )
     assert.ok(!homeHtml.includes('scale-105'), '/ must not use scale-105 hover zoom transforms')
     assert.ok(!homeHtml.includes('2+ Yrs'), '/ must not render stale 2+ Yrs vanity stat')
     assert.ok(!homeHtml.includes('Projects Built'), '/ must not render vanity stat boxes')
     assert.ok(!homeHtml.includes('syubban-fakhriya'), '/ must not contain broken LinkedIn slug')
+
+    // Crawlable links to /projects and /articles
+    assert.match(homeHtml, /<a\b[^>]*\bhref="\/projects"/i, '/ missing semantic link to /projects')
+    assert.match(homeHtml, /<a\b[^>]*\bhref="\/articles"/i, '/ missing semantic link to /articles')
 
     // Compact "More Shipped Work" strip with direct external links
     assert.ok(homeHtml.includes('More Shipped Work'), '/ missing More Shipped Work section')
@@ -517,10 +525,23 @@ describe('Build-output SSG seam (dist/)', () => {
 
     // "How I Can Help" 3-scope freelance section
     assert.ok(homeHtml.includes('How I Can Help'), '/ missing How I Can Help section')
+    assert.ok(
+      homeHtml.includes('Backend &amp; Payment / API Systems'),
+      '/ missing Backend & Payment / API Systems scope'
+    )
+    assert.ok(
+      homeHtml.includes('Web Applications &amp; Interfaces'),
+      '/ missing Web Applications & Interfaces scope'
+    )
+    assert.ok(homeHtml.includes('Mobile Applications'), '/ missing Mobile Applications scope')
 
     // Closing Contact CTA band
     assert.ok(homeHtml.includes('id="contact-section"'), '/ missing closing Contact CTA band')
-    assert.ok(homeHtml.includes('hello@mattrmost.com'), '/ missing hello@mattrmost.com in CTA')
+    assert.match(
+      homeHtml,
+      /<a\b[^>]*\bhref="mailto:hello@mattrmost\.com"/i,
+      '/ missing direct mailto:hello@mattrmost.com link'
+    )
     assert.match(
       homeHtml,
       /<a\b[^>]*\bhref="\/about#contact"/i,

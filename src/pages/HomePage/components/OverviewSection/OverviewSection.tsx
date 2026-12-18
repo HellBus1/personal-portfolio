@@ -37,7 +37,7 @@ const OverviewSection = () => {
           {/* Action CTAs */}
           <div className='flex flex-wrap items-center justify-center lg:justify-start gap-3 w-full'>
             <a href='#projects-section' className='btn-primary-custom'>
-              <span>Explore Flagship Work</span>
+              <span>Explore Flagship Projects</span>
               <IoArrowDownOutline size={16} aria-hidden='true' />
             </a>
 

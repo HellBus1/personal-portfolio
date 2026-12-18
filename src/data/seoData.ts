@@ -30,13 +30,13 @@ export const personSchema = {
   alternateName: 'fakrii',
   url: SITE_URL,
   image: `${SITE_URL}/avatar.jpg`,
-  jobTitle: 'Software Engineer & Full-Stack Developer',
+  jobTitle: 'Software Engineer',
   worksFor: {
     '@type': 'Organization',
     name: 'PT. SMBC Indonesia'
   },
   description:
-    'Full-Stack Developer and Content Writer specialized in Java, Spring Boot, React, TypeScript, Kotlin, and scalable software architecture.',
+    'Software Engineer with 3+ years of experience at PT. SMBC Indonesia building Java/Spring Boot payment backends, React/TypeScript web applications, and Kotlin/Flutter mobile apps.',
   sameAs: [GITHUB_URL, LINKEDIN_URL, MEDIUM_URL, INSTAGRAM_URL],
   knowsAbout: [
     'Java',
