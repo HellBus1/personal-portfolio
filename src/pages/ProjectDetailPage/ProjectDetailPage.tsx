@@ -213,7 +213,7 @@ const ProjectDetailPage = () => {
               className='w-full h-auto object-cover'
               loading='eager'
               decoding='async'
-              {...({ fetchpriority: 'high' } as Record<string, string>)}
+              fetchpriority='high'
             />
           </figure>
         </header>

@@ -176,9 +176,9 @@ const ArticlesPage = () => {
                 Curated engineering articles
               </h2>
               <ol className='divide-y divide-base-content/15 border-y border-base-content/15'>
-                {filteredArticles.map((article) => (
+                {filteredArticles.map((article, index) => (
                   <li key={article.id}>
-                    <ArticleItem article={article} />
+                    <ArticleItem article={article} priority={index === 0} />
                   </li>
                 ))}
               </ol>

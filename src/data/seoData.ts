@@ -6,8 +6,6 @@ export interface RouteSEO {
   description: string
   canonical: string
   ogImage?: string
-  ogImageWidth?: number
-  ogImageHeight?: number
   ogImageAlt?: string
   ogType?: 'website' | 'article' | 'profile'
   keywords?: string[]
@@ -458,8 +456,8 @@ export function resolveRouteHead(
     author: SITE_AUTHOR,
     canonical: normalizeCanonicalUrl(seo.canonical),
     ogImage: seo.ogImage || DEFAULT_OG_IMAGE,
-    ogImageWidth: seo.ogImageWidth ?? DEFAULT_OG_IMAGE_WIDTH,
-    ogImageHeight: seo.ogImageHeight ?? DEFAULT_OG_IMAGE_HEIGHT,
+    ogImageWidth: DEFAULT_OG_IMAGE_WIDTH,
+    ogImageHeight: DEFAULT_OG_IMAGE_HEIGHT,
     ogImageAlt: seo.ogImageAlt || DEFAULT_OG_IMAGE_ALT,
     ogType: seo.ogType || 'website',
     keywords: seo.keywords ? [...seo.keywords] : [],

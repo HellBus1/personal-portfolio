@@ -3,9 +3,10 @@ import { IoOpenOutline, IoTimeOutline } from 'react-icons/io5'
 
 interface ArticleItemProps {
   article: Article
+  priority?: boolean
 }
 
-const ArticleItem = ({ article }: ArticleItemProps) => {
+const ArticleItem = ({ article, priority = false }: ArticleItemProps) => {
   return (
     <article className='group relative py-6 sm:py-7 px-3 -mx-3 rounded-lg transition-colors hover:bg-base-200/50 focus-within:bg-base-200/50'>
       <div className='flex flex-col md:flex-row gap-4 md:gap-8 items-start'>
@@ -75,8 +76,9 @@ const ArticleItem = ({ article }: ArticleItemProps) => {
             width={article.bannerWidth}
             height={article.bannerHeight}
             className='w-full h-full object-cover transition-opacity duration-200 group-hover:opacity-95'
-            loading='lazy'
+            loading={priority ? 'eager' : 'lazy'}
             decoding='async'
+            fetchpriority={priority ? 'high' : undefined}
           />
         </div>
       </div>

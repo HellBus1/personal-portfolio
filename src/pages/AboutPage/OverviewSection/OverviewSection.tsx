@@ -77,7 +77,7 @@ const OverviewSection = () => {
             className='w-full h-full object-cover rounded-xl'
             loading='eager'
             decoding='async'
-            {...({ fetchpriority: 'high' } as Record<string, string>)}
+            fetchpriority='high'
           />
         </div>
       </div>

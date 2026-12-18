@@ -23,7 +23,9 @@ description: Standards for curated Articles, editorial row layout, verified date
   - `id`: string
   - `title`: string
   - `shortDescription`: concise engineering summary
-  - `banner`: local asset path
+  - `banner`: optimized WebP local asset path
+  - `bannerWidth`: intrinsic pixel width (number)
+  - `bannerHeight`: intrinsic pixel height (number)
   - `path`: canonical Medium URL
   - `category`: string (e.g. `"Software Engineering"`, `"Mobile Engineering"`)
   - `tags`: string[]

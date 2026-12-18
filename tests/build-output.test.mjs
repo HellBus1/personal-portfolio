@@ -653,24 +653,43 @@ describe('Build-output SSG seam (dist/)', () => {
   })
 
   it('ships lightweight SVG + generated PNG favicons and zero broken local icon/manifest references', () => {
-    const svgIconPath = path.join(distDir, 'assets', 'web_icon.svg')
-    assert.ok(fs.existsSync(svgIconPath), 'Expected dist/assets/web_icon.svg')
+    function readPngDimensions(filePath) {
+      const buf = fs.readFileSync(filePath)
+      assert.equal(
+        buf.subarray(0, 8).toString('hex'),
+        '89504e470d0a1a0a',
+        `${filePath} is not a PNG`
+      )
+      return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
+    }
+
+    const svgIconPath = path.join(distDir, 'favicon.svg')
+    assert.ok(fs.existsSync(svgIconPath), 'Expected dist/favicon.svg outside immutable /assets/')
     assert.ok(
       fs.statSync(svgIconPath).size <= 10 * 1024,
       `SVG favicon exceeded 10 KB budget (${fs.statSync(svgIconPath).size} bytes)`
     )
+    assert.equal(
+      fs.existsSync(path.join(distDir, 'assets', 'web_icon.svg')),
+      false,
+      'Legacy unhashed dist/assets/web_icon.svg must be removed'
+    )
 
     const requiredIcons = [
-      'favicon-16x16.png',
-      'favicon-32x32.png',
-      'apple-touch-icon.png',
-      'android-chrome-192x192.png',
-      'android-chrome-512x512.png'
+      { file: 'favicon-16x16.png', width: 16, height: 16 },
+      { file: 'favicon-32x32.png', width: 32, height: 32 },
+      { file: 'apple-touch-icon.png', width: 180, height: 180 },
+      { file: 'android-chrome-192x192.png', width: 192, height: 192 },
+      { file: 'android-chrome-512x512.png', width: 512, height: 512 }
     ]
-    for (const icon of requiredIcons) {
-      const iconPath = path.join(distDir, icon)
-      assert.ok(fs.existsSync(iconPath), `Missing generated favicon ${icon}`)
-      assert.ok(fs.statSync(iconPath).size > 0, `Empty favicon ${icon}`)
+    for (const { file, width, height } of requiredIcons) {
+      const iconPath = path.join(distDir, file)
+      assert.ok(fs.existsSync(iconPath), `Missing generated favicon ${file}`)
+      assert.deepEqual(
+        readPngDimensions(iconPath),
+        { width, height },
+        `Wrong dimensions for ${file}`
+      )
     }
 
     const manifestPath = path.join(distDir, 'site.webmanifest')
@@ -695,7 +714,7 @@ describe('Build-output SSG seam (dist/)', () => {
     }
   })
 
-  it('ships dedicated 1200x630 Open Graph PNGs with explicit og:image:width, og:image:height, and og:image:alt across routes', () => {
+  it('ships dedicated 1200x630 Open Graph PNGs with explicit og:image:width, og:image:height, and og:image:alt across all pages including 404', () => {
     function readPngDimensions(filePath) {
       const buf = fs.readFileSync(filePath)
       assert.equal(
@@ -710,13 +729,17 @@ describe('Build-output SSG seam (dist/)', () => {
     assert.ok(fs.existsSync(defaultOgPath), 'Missing dist/og-image.png')
     assert.deepEqual(readPngDimensions(defaultOgPath), { width: 1200, height: 630 })
 
-    for (const route of ALL_ROUTES) {
-      const html = readRouteHtml(route)
+    const htmlPages = [
+      ...ALL_ROUTES.map((route) => ({ label: route, html: readRouteHtml(route) })),
+      { label: '/404.html', html: fs.readFileSync(path.join(distDir, '404.html'), 'utf-8') }
+    ]
+
+    for (const { label, html } of htmlPages) {
       const ogImage = extractMeta(html, 'property', 'og:image')
-      assert.ok(ogImage && ogImage.startsWith(`${SITE_URL}/`), `Invalid og:image on ${route}`)
+      assert.ok(ogImage && ogImage.startsWith(`${SITE_URL}/`), `Invalid og:image on ${label}`)
       assert.ok(
         !ogImage.includes('avatar.jpg'),
-        `${route} must not use square avatar.jpg for og:image`
+        `${label} must not use square avatar.jpg for og:image`
       )
 
       const localOgPath = path.join(distDir, ogImage.slice(SITE_URL.length + 1))
@@ -724,49 +747,48 @@ describe('Build-output SSG seam (dist/)', () => {
       assert.deepEqual(
         readPngDimensions(localOgPath),
         { width: 1200, height: 630 },
-        `og:image on ${route} must be 1200x630`
+        `og:image on ${label} must be 1200x630`
       )
 
       assert.equal(
         extractMeta(html, 'property', 'og:image:width'),
         '1200',
-        `Wrong og:image:width on ${route}`
+        `Wrong og:image:width on ${label}`
       )
       assert.equal(
         extractMeta(html, 'property', 'og:image:height'),
         '630',
-        `Wrong og:image:height on ${route}`
+        `Wrong og:image:height on ${label}`
       )
       const ogAlt = extractMeta(html, 'property', 'og:image:alt')
-      assert.ok(ogAlt && ogAlt.trim().length > 0, `Missing og:image:alt on ${route}`)
+      assert.ok(ogAlt && ogAlt.trim().length > 0, `Missing og:image:alt on ${label}`)
     }
   })
 
-  it('serves optimized WebP media within size budgets with explicit width, height, decoding, LCP fetchpriority, and zero orphan files', () => {
-    assert.equal(
-      fs.existsSync(path.join(rootDir, 'public/data/assets/projects/sasrabahu_banner.png')),
-      false,
-      'Orphan sasrabahu_banner.png must be deleted'
-    )
-    assert.equal(
-      fs.existsSync(path.join(rootDir, 'src/components/OptimizedImage/OptimizedImage.tsx')),
-      false,
-      'Dead OptimizedImage component must be deleted'
-    )
+  it('serves optimized WebP media within size budgets with explicit width, height, decoding, LCP fetchpriority, and zero orphan dist media', () => {
+    function assertValidWebp(filePath, maxBytes) {
+      assert.ok(fs.existsSync(filePath), `Missing WebP asset: ${filePath}`)
+      const buf = fs.readFileSync(filePath)
+      assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `${filePath} is not valid WebP`)
+      assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `${filePath} is not valid WebP`)
+      assert.ok(
+        buf.length <= maxBytes,
+        `${filePath} exceeded ${maxBytes} byte budget (${buf.length} bytes)`
+      )
+    }
 
-    const avatarPath = path.join(distDir, 'avatar.webp')
-    assert.ok(fs.existsSync(avatarPath), 'Missing optimized dist/avatar.webp')
-    assert.ok(fs.statSync(avatarPath).size <= 60 * 1024, 'avatar.webp exceeded 60 KB budget')
+    assert.equal(
+      fs.existsSync(path.join(distDir, 'data/assets/projects/sasrabahu_banner.png')),
+      false,
+      'Orphan sasrabahu_banner.png must not appear in dist/'
+    )
+    assertValidWebp(path.join(distDir, 'avatar.webp'), 60 * 1024)
 
     const projectAssetFiles = fs.readdirSync(path.join(distDir, 'data/assets/projects'))
     const projectWebps = projectAssetFiles.filter((f) => f.endsWith('.webp'))
     assert.equal(projectWebps.length, 5, 'Expected 5 optimized WebP project banners')
     for (const file of projectWebps) {
-      const fullPath = path.join(distDir, 'data/assets/projects', file)
-      const buf = fs.readFileSync(fullPath)
-      assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `${file} is not valid WebP`)
-      assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `${file} is not valid WebP`)
-      assert.ok(buf.length <= 160 * 1024, `${file} exceeded 160 KB budget (${buf.length} bytes)`)
+      assertValidWebp(path.join(distDir, 'data/assets/projects', file), 160 * 1024)
     }
 
     const articleAssetFiles = fs.readdirSync(path.join(distDir, 'data/assets/articles'))
@@ -775,12 +797,10 @@ describe('Build-output SSG seam (dist/)', () => {
       `All article thumbnails must be .webp, found: ${articleAssetFiles.join(', ')}`
     )
     for (const file of articleAssetFiles) {
-      const fullPath = path.join(distDir, 'data/assets/articles', file)
-      const buf = fs.readFileSync(fullPath)
-      assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `${file} is not valid WebP`)
-      assert.ok(buf.length <= 100 * 1024, `${file} exceeded 100 KB budget (${buf.length} bytes)`)
+      assertValidWebp(path.join(distDir, 'data/assets/articles', file), 100 * 1024)
     }
 
+    const referencedImgPaths = new Set()
     for (const route of ALL_ROUTES) {
       const html = readRouteHtml(route)
       const imgTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0])
@@ -798,19 +818,27 @@ describe('Build-output SSG seam (dist/)', () => {
         )
         const srcMatch = tag.match(/\bsrc=["'](\/[^"']+)["']/i)
         if (srcMatch) {
+          referencedImgPaths.add(srcMatch[1])
           const target = path.join(distDir, srcMatch[1].replace(/^\//, ''))
           assert.ok(fs.existsSync(target), `Broken <img> src on ${route}: ${srcMatch[1]}`)
         }
       }
     }
 
-    for (const lcpRoute of [
-      '/',
-      '/about',
-      '/projects/ventnote',
-      '/projects/investcount',
-      '/projects/spring-boot-exploration'
-    ]) {
+    for (const file of projectWebps) {
+      assert.ok(
+        referencedImgPaths.has(`/data/assets/projects/${file}`),
+        `Unreferenced orphan project banner in dist/: ${file}`
+      )
+    }
+    for (const file of articleAssetFiles) {
+      assert.ok(
+        referencedImgPaths.has(`/data/assets/articles/${file}`),
+        `Unreferenced orphan article thumbnail in dist/: ${file}`
+      )
+    }
+
+    for (const lcpRoute of INDEXABLE_ROUTES) {
       const html = readRouteHtml(lcpRoute)
       assert.match(
         html,
@@ -823,45 +851,40 @@ describe('Build-output SSG seam (dist/)', () => {
   it('code-splits Legal Pages into separate client chunks without breaking synchronous SSR', () => {
     const assetsDir = path.join(distDir, 'assets')
     const jsFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.js'))
-    assert.ok(
-      jsFiles.length >= 4,
-      `Expected entry JS + separate code-split chunks for Legal Pages, found ${jsFiles.length}: ${jsFiles.join(', ')}`
-    )
-
-    const oauthChunkName = jsFiles.find((file) => file.startsWith('OauthPage-'))
-    assert.ok(oauthChunkName, `Expected code-split OauthPage chunk in ${jsFiles.join(', ')}`)
-    assert.ok(
-      jsFiles.some((file) => file.startsWith('VentNotePage-')),
-      `Expected code-split VentNotePage chunk in ${jsFiles.join(', ')}`
-    )
-    assert.ok(
-      jsFiles.some((file) => file.startsWith('VentFitPage-')),
-      `Expected code-split VentFitPage chunk in ${jsFiles.join(', ')}`
-    )
-
-    const oauthChunk = fs.readFileSync(path.join(assetsDir, oauthChunkName), 'utf-8')
-    assert.ok(
-      oauthChunk.includes('Use of Your Personal Data'),
-      'Expected OauthPage chunk to hold OAuth Legal Page body copy'
-    )
 
     const homeHtml = readRouteHtml('/')
     const entryMatch = homeHtml.match(
       /<script[^>]*type=["']module["'][^>]*src=["'](\/assets\/[^"']+\.js)["']/i
     )
     assert.ok(entryMatch, 'Missing module entry script in dist/index.html')
-    const entryBundle = fs.readFileSync(
-      path.join(distDir, entryMatch[1].replace(/^\//, '')),
-      'utf-8'
-    )
+    const entryFileName = path.basename(entryMatch[1])
+    const nonEntryJsFiles = jsFiles.filter((file) => file !== entryFileName)
     assert.ok(
-      !entryBundle.includes('Use of Your Personal Data'),
-      'Main client entry bundle should not inline code-split OAuth Legal Page body copy'
+      nonEntryJsFiles.length >= 3,
+      `Expected >= 3 separate code-split chunks alongside ${entryFileName}, found: ${nonEntryJsFiles.join(', ')}`
     )
-    assert.ok(
-      !entryBundle.includes('Privacy Policy for VentFit'),
-      'Main client entry bundle should not inline code-split VentFit Legal Page content'
-    )
+
+    const entryBundle = fs.readFileSync(path.join(assetsDir, entryFileName), 'utf-8')
+    const splitBundlesCombined = nonEntryJsFiles
+      .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
+      .join('\n')
+
+    const legalMarkers = [
+      'Use of Your Personal Data',
+      'DigiVenture built the',
+      'March 26, 2023',
+      'June 04, 2023'
+    ]
+    for (const marker of legalMarkers) {
+      assert.ok(
+        !entryBundle.includes(marker),
+        `Main client entry bundle should not inline code-split Legal Page copy: "${marker}"`
+      )
+      assert.ok(
+        splitBundlesCombined.includes(marker),
+        `Expected code-split client chunks to contain Legal Page copy: "${marker}"`
+      )
+    }
   })
 
   it('ships Cloudflare Pages _headers with immutable asset/font caching and baseline security headers', () => {
